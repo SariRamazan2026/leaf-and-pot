@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Wireframe</title>
+    <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+
+    <!-- HEADER (later: header.php) -->
+    <header class="header">
+        <div class="logo">Leaf &amp; Pot - Admin</div>
+        <div class="header-right">
+            <span>Hello, Sophie</span>
+            <a href="#" class="button button-light">Logout</a>
+        </div>
+    </header>
+
+    <div class="layout">
+
+        <!-- SIDEBAR (later: sidebar.php) -->
+        <nav class="sidebar">
+            <a href="#" class="menu-link" onclick="showPage('dashboard')">Dashboard</a>
+            <a href="#" class="menu-link" onclick="showPage('products')">Products</a>
+            <a href="#" class="menu-link" onclick="showPage('product-form')">Add Product</a>
+            <a href="#" class="menu-link" onclick="showPage('categories')">Categories</a>
+            <a href="#" class="menu-link" onclick="showPage('orders')">Orders</a>
+            <a href="#" class="menu-link" onclick="showPage('users')">Users</a>
+        </nav>
+
+        <main class="content">
+
+            <!-- PAGE 1: DASHBOARD (later: admin/dashboard.php) -->
+            <section id="dashboard" class="page">
+                <h1>Dashboard <span class="story">US-A01</span></h1>
+
+                <div class="cards">
+                    <div class="card">
+                        <p class="card-title">Products</p>
+                        <p class="card-number">15</p>
+                        <p class="card-small">Total stock: 230</p>
+                    </div>
+                    <div class="card">
+                        <p class="card-title">Orders</p>
+                        <p class="card-number">42</p>
+                    </div>
+                    <div class="card">
+                        <p class="card-title">Pending orders</p>
+                        <p class="card-number">5</p>
+                    </div>
+                    <div class="card">
+                        <p class="card-title">Users</p>
+                        <p class="card-number">28</p>
+                    </div>
+                </div>
+
+                <h2>Latest orders</h2>
+                <table>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                    <tr>
+                        <td>#1042</td>
+                        <td>Lena</td>
+                        <td>34.40 €</td>
+                        <td><span class="status">pending</span></td>
+                    </tr>
+                    <tr>
+                        <td>#1041</td>
+                        <td>Markus</td>
+                        <td>21.80 €</td>
+                        <td><span class="status">shipped</span></td>
+                    </tr>
+                </table>
+
+                <h2>Low stock <span class="story">stock 5 or less</span></h2>
+                <table>
+                    <tr>
+                        <th>Product</th>
+                        <th>Stock</th>
+                    </tr>
+                    <tr>
+                        <td>Monstera</td>
+                        <td>2</td>
+                    </tr>
+                    <tr>
+                        <td>Bunny ear cactus</td>
+                        <td>0</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- PAGE 2: PRODUCT LIST (later: admin/products.php) -->
+            <section id="products" class="page">
+                <div class="page-top">
+                    <h1>Products <span class="story">US-A04 · US-A06</span></h1>
+                    <a href="#" class="button" onclick="showPage('product-form')">+ Add Product</a>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Visible</th>
+                        <th>Actions</th>
+                    </tr>
+                    <tr>
+                        <td><div class="image-box-small">IMG</div></td>
+                        <td>Monstera</td>
+                        <td>Indoor plants</td>
+                        <td>29.90 €</td>
+                        <td>2</td>
+                        <td>yes</td>
+                        <td>
+                            <a href="#" class="button button-small" onclick="showPage('product-form')">Edit</a>
+                            <a href="#" class="button button-small button-light">Hide</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><div class="image-box-small">IMG</div></td>
+                        <td>Echeveria</td>
+                        <td>Succulents &amp; cacti</td>
+                        <td>6.50 €</td>
+                        <td>12</td>
+                        <td>yes</td>
+                        <td>
+                            <a href="#" class="button button-small" onclick="showPage('product-form')">Edit</a>
+                            <a href="#" class="button button-small button-light">Hide</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><div class="image-box-small">IMG</div></td>
+                        <td>Basil</td>
+                        <td>Herbs</td>
+                        <td>3.90 €</td>
+                        <td>20</td>
+                        <td>yes</td>
+                        <td>
+                            <a href="#" class="button button-small" onclick="showPage('product-form')">Edit</a>
+                            <a href="#" class="button button-small button-light">Hide</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><div class="image-box-small">IMG</div></td>
+                        <td>Terracotta pot 14cm</td>
+                        <td>Pots &amp; planters</td>
+                        <td>8.90 €</td>
+                        <td>15</td>
+                        <td>yes</td>
+                        <td>
+                            <a href="#" class="button button-small" onclick="showPage('product-form')">Edit</a>
+                            <a href="#" class="button button-small button-light">Hide</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><div class="image-box-small">IMG</div></td>
+                        <td>Watering Can</td>
+                        <td>Care &amp; tools</td>
+                        <td>14.90 €</td>
+                        <td>8</td>
+                        <td><span class="status">hidden</span></td>
+                        <td>
+                            <a href="#" class="button button-small" onclick="showPage('product-form')">Edit</a>
+                            <a href="#" class="button button-small button-light">Show</a>
+                        </td>
+                    </tr>
+                </table>
+
+                <p class="note">"Hide" does not delete the product (soft delete: is_active = 0). It disappears from the shop, but old orders still show it. "Show" makes it visible again. Stock 5 or less is marked as low stock.</p>
+            </section>
+
+            <!-- PAGE 3: ADD / EDIT PRODUCT (later: admin/product_form.php) -->
+            <section id="product-form" class="page">
+                <h1>Add / Edit Product <span class="story">US-A02 · US-A03 · US-A05</span></h1>
+
+                <form class="form">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" placeholder="Monstera">
+
+                    <label for="description">Description (light and water needs)</label>
+                    <textarea id="description" rows="4" placeholder="Bright indirect light. Water once a week."></textarea>
+
+                    <label for="price">Price (€)</label>
+                    <input type="number" id="price" step="0.01" placeholder="29.90">
+
+                    <label for="stock">Stock</label>
+                    <input type="number" id="stock" placeholder="10">
+
+                    <label for="category">Category</label>
+                    <select id="category">
+                        <option>Indoor plants</option>
+                        <option>Succulents &amp; cacti</option>
+                        <option>Herbs</option>
+                        <option>Pots &amp; planters</option>
+                        <option>Care &amp; tools</option>
+                    </select>
+
+                    <label for="image">Image</label>
+                    <div class="image-box">Image preview</div>
+                    <input type="file" id="image">
+                    <p class="card-small">JPG, PNG or WEBP, max. 2 MB · no image → default image · when editing, the old image stays if no new one is chosen</p>
+
+                    <label class="checkbox-row"><input type="checkbox" id="featured"> Featured plant (shown on the home page)</label>
+
+                    <div class="message">Error example: "Price must be greater than 0" · "Please choose a category"</div>
+
+                    <div class="form-buttons">
+                        <button type="button" class="button">Save</button>
+                        <button type="button" class="button button-light" onclick="showPage('products')">Cancel</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- PAGE 4: CATEGORIES (later: admin/categories.php) -->
+            <section id="categories" class="page">
+                <h1>Categories <span class="story">US-A07 · US-A08</span></h1>
+
+                <form class="form form-inline">
+                    <input type="text" placeholder="New category name">
+                    <button type="button" class="button">Add Category</button>
+                </form>
+
+                <div class="message">Can't delete "Herbs": this category still has 3 products. Move or hide them first.</div>
+
+                <p class="note">"Delete" asks "Delete this category?" first. A category with products can't be deleted (see message above).</p>
+
+                <table>
+                    <tr>
+                        <th>Name</th>
+                        <th>Products</th>
+                        <th>Actions</th>
+                    </tr>
+                    <tr>
+                        <td>Indoor plants</td>
+                        <td>3</td>
+                        <td>
+                            <a href="#" class="button button-small" onclick="showPage('category-edit')">Edit</a>
+                            <a href="#" class="button button-small button-light">Delete</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Succulents &amp; cacti</td>
+                        <td>3</td>
+                        <td>
+                            <a href="#" class="button button-small">Edit</a>
+                            <a href="#" class="button button-small button-light">Delete</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Herbs</td>
+                        <td>3</td>
+                        <td>
+                            <a href="#" class="button button-small">Edit</a>
+                            <a href="#" class="button button-small button-light">Delete</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Pots &amp; planters</td>
+                        <td>3</td>
+                        <td>
+                            <a href="#" class="button button-small">Edit</a>
+                            <a href="#" class="button button-small button-light">Delete</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Care &amp; tools</td>
+                        <td>3</td>
+                        <td>
+                            <a href="#" class="button button-small">Edit</a>
+                            <a href="#" class="button button-small button-light">Delete</a>
+                        </td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- PAGE 4b: EDIT CATEGORY (same page, top form switches to edit mode) -->
+            <section id="category-edit" class="page">
+                <h1>Categories <span class="story">US-A07 · edit mode</span></h1>
+
+                <form class="form form-inline">
+                    <input type="text" value="Indoor plants">
+                    <button type="button" class="button">Save</button>
+                    <button type="button" class="button button-light" onclick="showPage('categories')">Cancel</button>
+                </form>
+
+                <p class="note">After clicking "Edit", the top input is filled with the current name. "Save" updates the name, "Cancel" goes back to "Add Category". The name must not be empty and must not exist already.</p>
+
+                <table>
+                    <tr>
+                        <th>Name</th>
+                        <th>Products</th>
+                        <th>Actions</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Indoor plants (editing)</strong></td>
+                        <td>3</td>
+                        <td>
+                            <a href="#" class="button button-small">Edit</a>
+                            <a href="#" class="button button-small button-light">Delete</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Succulents &amp; cacti</td>
+                        <td>3</td>
+                        <td>
+                            <a href="#" class="button button-small">Edit</a>
+                            <a href="#" class="button button-small button-light">Delete</a>
+                        </td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- PAGE 5: ORDER LIST (later: admin/orders.php) -->
+            <section id="orders" class="page">
+                <h1>Orders <span class="story">US-A09</span></h1>
+
+                <table>
+                    <tr>
+                        <th>Order</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    <tr>
+                        <td>#1042</td>
+                        <td>28.11.2026</td>
+                        <td>Lena</td>
+                        <td>34.40 €</td>
+                        <td><span class="status">pending</span></td>
+                        <td><a href="#" class="button button-small" onclick="showPage('order-detail')">View</a></td>
+                    </tr>
+                    <tr>
+                        <td>#1041</td>
+                        <td>27.11.2026</td>
+                        <td>Markus</td>
+                        <td>21.80 €</td>
+                        <td><span class="status">shipped</span></td>
+                        <td><a href="#" class="button button-small" onclick="showPage('order-detail')">View</a></td>
+                    </tr>
+                    <tr>
+                        <td>#1040</td>
+                        <td>25.11.2026</td>
+                        <td>Lena</td>
+                        <td>9.90 €</td>
+                        <td><span class="status">delivered</span></td>
+                        <td><a href="#" class="button button-small" onclick="showPage('order-detail')">View</a></td>
+                    </tr>
+                    <tr>
+                        <td>#1039</td>
+                        <td>24.11.2026</td>
+                        <td>Markus</td>
+                        <td>18.00 €</td>
+                        <td><span class="status">cancelled</span></td>
+                        <td><a href="#" class="button button-small" onclick="showPage('order-detail')">View</a></td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- PAGE 6: ORDER DETAIL (later: admin/order_detail.php) -->
+            <section id="order-detail" class="page">
+                <div class="page-top">
+                    <h1>Order #1042 <span class="story">US-A09 · US-A10</span></h1>
+                    <a href="#" class="button button-light" onclick="showPage('orders')">Back to orders</a>
+                </div>
+
+                <div class="two-columns">
+                    <div class="box">
+                        <h2>Shipping details</h2>
+                        <p>Lena Example</p>
+                        <p>Example Street 1</p>
+                        <p>1010 Vienna</p>
+                        <p>lena@example.com</p>
+                    </div>
+
+                    <div class="box">
+                        <h2>Status</h2>
+                        <p>Current status: <span class="status">pending</span></p>
+                        <form class="form">
+                            <label for="status">Change status</label>
+                            <select id="status">
+                                <option>processing</option>
+                                <option>shipped</option>
+                                <option>delivered</option>
+                            </select>
+                            <button type="button" class="button">Update Status</button>
+                        </form>
+                    </div>
+                </div>
+
+                <h2>Items</h2>
+                <table>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Unit price</th>
+                        <th>Subtotal</th>
+                    </tr>
+                    <tr>
+                        <td>Monstera</td>
+                        <td>1</td>
+                        <td>29.90 €</td>
+                        <td>29.90 €</td>
+                    </tr>
+                    <tr>
+                        <td>Rosemary</td>
+                        <td>1</td>
+                        <td>4.50 €</td>
+                        <td>4.50 €</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3"><strong>Total</strong></td>
+                        <td><strong>34.40 €</strong></td>
+                    </tr>
+                </table>
+
+                <p class="note">Unit price = price at the time of the order. A cancelled or delivered order can't be changed any more.</p>
+            </section>
+
+            <!-- PAGE 7: USERS (later: admin/users.php) -->
+            <section id="users" class="page">
+                <div class="page-top">
+                    <h1>Users <span class="story">US-R09 · US-R10</span></h1>
+                    <a href="#" class="button" onclick="showPage('user-form')">+ Add User</a>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    <tr>
+                        <td>Sophie Admin</td>
+                        <td>sophie@example.com</td>
+                        <td>admin</td>
+                        <td><span class="status">active</span></td>
+                        <td>
+                            <a href="#" class="button button-small" onclick="showPage('user-form')">Edit</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Lena Example</td>
+                        <td>lena@example.com</td>
+                        <td>user</td>
+                        <td><span class="status">active</span></td>
+                        <td>
+                            <a href="#" class="button button-small" onclick="showPage('user-form')">Edit</a>
+                            <a href="#" class="button button-small button-light">Block</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Markus Example</td>
+                        <td>markus@example.com</td>
+                        <td>user</td>
+                        <td><span class="status">blocked</span></td>
+                        <td>
+                            <a href="#" class="button button-small" onclick="showPage('user-form')">Edit</a>
+                            <a href="#" class="button button-small button-light">Unblock</a>
+                        </td>
+                    </tr>
+                </table>
+
+                <p class="note">An admin can't block themselves (no Block button on your own row). A blocked user can't log in and sees "Your account has been blocked".</p>
+            </section>
+
+            <!-- PAGE 8: ADD / EDIT USER (later: admin/user_form.php) -->
+            <section id="user-form" class="page">
+                <h1>Add / Edit User <span class="story">US-R09</span></h1>
+
+                <form class="form">
+                    <label for="first_name">First name</label>
+                    <input type="text" id="first_name" placeholder="Lena">
+
+                    <label for="last_name">Last name</label>
+                    <input type="text" id="last_name" placeholder="Example">
+
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="lena@example.com">
+
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="at least 8 characters">
+                    <p class="card-small">When editing: leave empty to keep the old password</p>
+
+                    <label for="role">Role</label>
+                    <select id="role">
+                        <option>user</option>
+                        <option>admin</option>
+                    </select>
+
+                    <label for="user_status">Status</label>
+                    <select id="user_status">
+                        <option>active</option>
+                        <option>blocked</option>
+                    </select>
+
+                    <div class="message">Error example: "This email is already registered"</div>
+
+                    <div class="form-buttons">
+                        <button type="button" class="button">Save</button>
+                        <button type="button" class="button button-light" onclick="showPage('users')">Cancel</button>
+                    </div>
+                </form>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // shows one page and hides all the other pages
+        function showPage(pageId) {
+            var pages = document.getElementsByClassName("page");
+
+            for (var i = 0; i < pages.length; i++) {
+                pages[i].style.display = "none";
+            }
+
+            document.getElementById(pageId).style.display = "block";
+        }
+
+        // when the file opens, show the dashboard first
+        showPage("dashboard");
+    </script>
+
+</body>
+</html>
