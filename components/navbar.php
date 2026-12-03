@@ -65,7 +65,7 @@ function nav_active($page)
                     <!-- Both: name + dropdown -->
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-person-circle"></i> Hello, <?= htmlspecialchars($_SESSION['first_name'] ?? '') ?>
+                            <i class="bi bi-person-circle"></i> Hello, <?= e($_SESSION['first_name'] ?? '') ?>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="<?= BASE_URL ?>profile.php">My profile</a></li>
