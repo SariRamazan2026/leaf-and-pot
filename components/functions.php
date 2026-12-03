@@ -40,6 +40,16 @@ function clean($value)
 }
 
 // ---------------------------------------------------------
+// Safe output: escape text before printing it in HTML
+// Example: echo e($product['name']);
+// (does not escape twice, so text that went through clean() is fine too)
+// ---------------------------------------------------------
+function e($value)
+{
+    return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8', false);
+}
+
+// ---------------------------------------------------------
 // Prices: 29.9 → "29.90 €"
 // ---------------------------------------------------------
 function format_price($price)
@@ -63,8 +73,8 @@ function show_flash()
     if (empty($_SESSION['flash'])) {
         return;
     }
-    $type    = htmlspecialchars($_SESSION['flash']['type']);
-    $message = htmlspecialchars($_SESSION['flash']['message']);
+    $type    = e($_SESSION['flash']['type']);
+    $message = e($_SESSION['flash']['message']);
     unset($_SESSION['flash']);
 
     echo "<div class='alert alert-$type alert-dismissible fade show' role='alert'>
