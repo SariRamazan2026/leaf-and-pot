@@ -1,10 +1,11 @@
 <?php
 // =========================================================
-// Admin - Categories (US-A07: list + create + edit)
+// Admin - Categories (US-A07: list + create + edit, US-A08: delete button)
 // Shows all categories with their number of products.
 // The form on top adds a new category.
 // After clicking "Edit" (?edit=ID) the same form changes the name
 // of this category ("Save" + "Cancel").
+// "Delete" sends a small form to admin/category-delete.php.
 // =========================================================
 
 // 1. Only admins may see this page.
@@ -171,7 +172,8 @@ require_once __DIR__ . '/components/admin-header.php';
     <?php require_once __DIR__ . '/components/sidebar.php'; ?>
 
     <main class="admin-content">
-        <!-- Messages from set_flash() (success, or "does not exist") -->
+        <!-- Messages from set_flash() (success, "does not exist",
+             or "This category still has products" from category-delete.php) -->
         <?php show_flash(); ?>
 
         <h1>Categories</h1>
@@ -238,6 +240,19 @@ require_once __DIR__ . '/components/admin-header.php';
                                        class="btn btn-sm btn-admin">
                                         <i class="bi bi-pencil"></i> Edit
                                     </a>
+
+                                    <!-- "Delete" is a small POST form, not a link.
+                                         A link (GET) could be opened by accident, e.g. from the browser history.
+                                         onsubmit: the browser asks first. "Cancel" = return false = nothing is sent.
+                                         d-inline keeps the button next to "Edit". -->
+                                    <form method="post" action="<?= BASE_URL ?>admin/category-delete.php"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Delete this category?');">
+                                        <input type="hidden" name="id" value="<?= $category['id'] ?>">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
 
