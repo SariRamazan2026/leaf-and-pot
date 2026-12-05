@@ -1,8 +1,10 @@
 <?php
 // =========================================================
-// Admin - Categories (US-A07: list + create)
-// Shows all categories with their number of products
-// and a form on top to add a new category.
+// Admin - Categories (US-A07: list + create + edit)
+// Shows all categories with their number of products.
+// The form on top adds a new category.
+// After clicking "Edit" (?edit=ID) the same form changes the name
+// of this category ("Save" + "Cancel").
 // =========================================================
 
 // 1. Only admins may see this page.
@@ -12,14 +14,41 @@ require_once __DIR__ . '/../components/auth.php';
 require_admin();
 
 // $error holds the error message for the form ("" = no error).
-// $name_value is the text we put back into the input field,
-// so the admin does not have to type it again after an error.
+// $name_value is the text we put into the input field.
+// $edit_id is the id of the category we are editing (0 = we add a new one).
 $error = '';
 $name_value = '';
+$edit_id = 0;
 
 
 // ---------------------------------------------------------
-// 2. The form was sent: check the name and save the new category
+// 2. Edit mode: the admin clicked "Edit" (the link adds ?edit=ID)
+// ---------------------------------------------------------
+if (isset($_GET['edit'])) {
+
+    // (int) turns the text from the URL into a whole number.
+    // Something wrong like ?edit=abc becomes 0.
+    $edit_id = (int) $_GET['edit'];
+
+    // Load this category, so we can put its name into the input
+    $stmt = mysqli_prepare($connect, "SELECT id, name FROM categories WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, "i", $edit_id);
+    mysqli_stmt_execute($stmt);
+    $category_to_edit = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+    if (!$category_to_edit) {
+        // Wrong id in the URL (or the category was deleted):
+        // show a message and go back to the normal page instead of an error.
+        set_flash('warning', 'This category does not exist.');
+        redirect('admin/categories.php');
+    }
+
+    $name_value = $category_to_edit['name'];
+}
+
+
+// ---------------------------------------------------------
+// 3. The form was sent: check the name, then add or update
 // ---------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -30,6 +59,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = clean($_POST['name'] ?? '');
     $name_value = $name;
 
+    // The hidden field "id" tells us which category we edit.
+    // It is 0 (or missing) when we add a new category.
+    $edit_id = (int) ($_POST['id'] ?? 0);
+
+    // When editing: check on the server that this category still exists.
+    // (The id comes from the browser, so it could be changed.)
+    if ($edit_id > 0) {
+        $stmt = mysqli_prepare($connect, "SELECT id FROM categories WHERE id = ?");
+        mysqli_stmt_bind_param($stmt, "i", $edit_id);
+        mysqli_stmt_execute($stmt);
+
+        if (!mysqli_fetch_assoc(mysqli_stmt_get_result($stmt))) {
+            set_flash('warning', 'This category does not exist.');
+            redirect('admin/categories.php');
+        }
+    }
+
     // Check 1: the name is required
     if ($name === '') {
         $error = 'Please enter a category name.';
@@ -39,13 +85,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (mb_strlen($name) > 100) {
         $error = 'The category name can have at most 100 characters.';
 
-    // Check 3: the name must not exist yet.
-    // We ask the database with a prepared statement (the ? is filled in safely).
+    // Check 3: no OTHER category may have this name.
+    // "id != ?" leaves out the category we are editing,
+    // so the admin can click "Save" without changing the name.
+    // For a new category $edit_id is 0, and no category has the id 0.
     // The database does not care about big and small letters here,
     // so "herbs" counts as the same name as "Herbs".
     } else {
-        $stmt = mysqli_prepare($connect, "SELECT id FROM categories WHERE name = ?");
-        mysqli_stmt_bind_param($stmt, "s", $name);
+        $stmt = mysqli_prepare($connect, "SELECT id FROM categories WHERE name = ? AND id != ?");
+        mysqli_stmt_bind_param($stmt, "si", $name, $edit_id);
         mysqli_stmt_execute($stmt);
         $existing = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
@@ -54,10 +102,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // No error: save the new category
+    // No error: save
     if ($error === '') {
-        $stmt = mysqli_prepare($connect, "INSERT INTO categories (name) VALUES (?)");
-        mysqli_stmt_bind_param($stmt, "s", $name);
+
+        if ($edit_id > 0) {
+            // Edit: change the name of this one category
+            $stmt = mysqli_prepare($connect, "UPDATE categories SET name = ? WHERE id = ?");
+            mysqli_stmt_bind_param($stmt, "si", $name, $edit_id);
+            $success_message = 'The category was updated.';
+        } else {
+            // New: add a new row
+            $stmt = mysqli_prepare($connect, "INSERT INTO categories (name) VALUES (?)");
+            mysqli_stmt_bind_param($stmt, "s", $name);
+            $success_message = 'The category was added.';
+        }
 
         try {
             mysqli_stmt_execute($stmt);
@@ -74,8 +132,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($error === '') {
             // Success: show a message on the next page and reload this page.
             // The redirect stops the browser from sending the form again
-            // when the admin presses F5.
-            set_flash('success', 'The category was added.');
+            // when the admin presses F5. It also ends the edit mode.
+            set_flash('success', $success_message);
             redirect('admin/categories.php');
         }
     }
@@ -83,7 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
 // ---------------------------------------------------------
-// 3. Load all categories with their number of products
+// 4. Load all categories with their number of products
 // ---------------------------------------------------------
 // LEFT JOIN: we also get categories that have no products yet.
 // COUNT(products.id) counts only real products, so an empty category shows 0.
@@ -102,7 +160,7 @@ $categories = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
 
 // ---------------------------------------------------------
-// 4. HTML
+// 5. HTML
 // ---------------------------------------------------------
 $page_title = "Categories";
 require_once __DIR__ . '/components/admin-header.php';
@@ -113,15 +171,19 @@ require_once __DIR__ . '/components/admin-header.php';
     <?php require_once __DIR__ . '/components/sidebar.php'; ?>
 
     <main class="admin-content">
-        <!-- Success message after saving (comes from set_flash()) -->
+        <!-- Messages from set_flash() (success, or "does not exist") -->
         <?php show_flash(); ?>
 
         <h1>Categories</h1>
 
-        <!-- Form to add a new category.
+        <!-- One form for both: add a new category OR edit one.
              The browser already checks "required" and "maxlength",
              the server checks it again above (browser checks can be skipped). -->
         <form method="post" action="<?= BASE_URL ?>admin/categories.php" class="row g-2 mb-4" style="max-width: 600px;">
+
+            <!-- Hidden field: the id of the category we edit (0 = new category) -->
+            <input type="hidden" name="id" value="<?= $edit_id ?>">
+
             <div class="col-sm">
                 <label for="name" class="visually-hidden">Category name</label>
                 <input type="text" id="name" name="name"
@@ -135,8 +197,16 @@ require_once __DIR__ . '/components/admin-header.php';
                     <div class="invalid-feedback"><?= e($error) ?></div>
                 <?php endif; ?>
             </div>
+
             <div class="col-sm-auto">
-                <button type="submit" class="btn btn-admin">Add Category</button>
+                <?php if ($edit_id > 0): ?>
+                    <!-- Edit mode: "Save" and "Cancel" (Cancel just reloads the normal page) -->
+                    <button type="submit" class="btn btn-admin">Save</button>
+                    <a href="<?= BASE_URL ?>admin/categories.php" class="btn btn-secondary">Cancel</a>
+                <?php else: ?>
+                    <!-- Normal mode -->
+                    <button type="submit" class="btn btn-admin">Add Category</button>
+                <?php endif; ?>
             </div>
         </form>
 
@@ -150,16 +220,27 @@ require_once __DIR__ . '/components/admin-header.php';
                         <tr>
                             <th>Name</th>
                             <th>Products</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($categories as $category): ?>
-                            <tr>
+
+                            <!-- The row we are editing gets the class "admin-row-editing" (bold, light green) -->
+                            <tr class="<?= (int) $category['id'] === $edit_id ? 'admin-row-editing' : '' ?>">
                                 <!-- e() shows the name safely, "&amp;" from the database
                                      appears as a normal "&" in the browser -->
                                 <td><?= e($category['name']) ?></td>
                                 <td><?= $category['product_count'] ?></td>
+                                <td>
+                                    <!-- "Edit" opens this page again with ?edit=ID -->
+                                    <a href="<?= BASE_URL ?>admin/categories.php?edit=<?= $category['id'] ?>"
+                                       class="btn btn-sm btn-admin">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                </td>
                             </tr>
+
                         <?php endforeach; ?>
                     </tbody>
                 </table>
