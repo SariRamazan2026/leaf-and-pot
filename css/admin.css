@@ -1,0 +1,140 @@
+/* =========================================================
+   Admin area styles (only loaded on admin pages)
+   The colors come from our palette (same as in the wireframe).
+   All class names start with "admin-", so they don't mix
+   with the shop styles in style.css.
+   ========================================================= */
+
+/* Our palette as variables, so we can use the names below */
+:root {
+    --admin-green: #1F3A2E;      /* dark green: top bar and buttons */
+    --admin-light: #f2f3f2;      /* very light gray: page background */
+    --admin-gray: #cfd3d1;       /* gray: sidebar */
+    --admin-gray-dark: #a8b8b1;  /* darker gray: hover and active link */
+    --admin-text: #12211a;       /* almost black: text */
+}
+
+
+/* ---------- TOP BAR ---------- */
+
+/* Dark green bar: logo on the left, name + Logout on the right */
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;             /* on small screens the right part can go into a new line */
+    gap: 10px;
+    padding: 12px 20px;
+    color: white;
+    background-color: var(--admin-green);
+}
+
+.admin-logo {
+    font-size: 20px;
+    font-weight: bold;
+    color: white;
+    text-decoration: none;
+}
+
+.admin-logo:hover {
+    color: white;
+}
+
+.admin-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+/* ---------- LAYOUT: sidebar left, content right ---------- */
+
+.admin-layout {
+    display: flex;
+    flex: 1;                     /* fills the free space, so the footer stays at the bottom */
+    background-color: var(--admin-light);
+}
+
+.admin-sidebar {
+    width: 200px;
+    flex-shrink: 0;              /* the sidebar never gets smaller than 200px */
+    padding: 20px 0;
+    background-color: var(--admin-gray);
+}
+
+.admin-menu-link {
+    display: block;
+    padding: 12px 20px;
+    color: var(--admin-text);
+    text-decoration: none;
+}
+
+.admin-menu-link:hover {
+    background-color: var(--admin-gray-dark);
+}
+
+/* The link of the page we are on (see sidebar.php) */
+.admin-menu-link.active {
+    font-weight: bold;
+    background-color: var(--admin-gray-dark);
+}
+
+.admin-content {
+    flex: 1;                     /* takes all the space next to the sidebar */
+    min-width: 0;                /* lets wide tables scroll instead of breaking the layout */
+    padding: 20px;
+}
+
+
+/* ---------- BUTTONS AND TABLES ---------- */
+
+/* Main button in our dark green (e.g. "Add Category", "Save") */
+.btn-admin {
+    color: white;
+    background-color: var(--admin-green);
+    border-color: var(--admin-green);
+}
+
+.btn-admin:hover {
+    color: white;
+    background-color: #2c5242;   /* a bit lighter green when the mouse is on it */
+}
+
+/* Gray table head like in the wireframe */
+.admin-table th {
+    background-color: var(--admin-gray);
+}
+
+/* The row of the category we are editing right now */
+.admin-table tr.admin-row-editing td {
+    font-weight: bold;
+    background-color: #e6efe9;
+}
+
+
+/* ---------- PHONES (768px wide or smaller) ---------- */
+
+@media (max-width: 768px) {
+
+    /* Sidebar and content are under each other */
+    .admin-layout {
+        flex-direction: column;
+    }
+
+    /* The sidebar goes on top and uses the whole width.
+       The links sit next to each other and wrap into new lines. */
+    .admin-sidebar {
+        width: 100%;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .admin-menu-link {
+        padding: 10px 14px;
+    }
+
+    .admin-content {
+        padding: 15px;
+    }
+}
