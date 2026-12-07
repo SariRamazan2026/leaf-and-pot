@@ -1,0 +1,214 @@
+/* =====================================================================
+   Leaf & Pot - shared styles (loaded AFTER Bootstrap on every page)
+   1. Variables (colours + fonts: change them ONLY here)
+   2. Bootstrap basics: body, headings, links, buttons, forms, alerts
+   3. Reusable classes: .product-card, .price, .badge-stock, .status-badge
+   4. Layout parts: navbar, hero, categories, footer
+   ===================================================================== */
+
+/* ---------- 1. VARIABLES ---------- */
+:root {
+  /* Palette (base #1F3A2E) */
+  --shades-900: #e3e8e6;
+  --shades-767: #bdccc5;
+  --shades-633: #91b0a2;
+  --shades-500: #669982;
+  --shades-367: #487461;
+  --shades-233: #2b4a3c;
+  --shades-100: #12211a;
+  --tints-1000: #1e382d;
+  --tints-830:  #39604e;
+  --tints-670:  #588470;
+  --tints-500:  #7ea090;
+  --tints-330:  #a8b8b1;
+  --tints-170:  #cfd3d1;
+  --tints-0:    #f2f3f2;
+  --base:       #1F3A2E;
+
+  /* Meaning of the colours (use these in your CSS) */
+  --color-primary:       var(--base);
+  --color-primary-hover: var(--tints-830);
+  --color-text:          var(--shades-100);
+  --color-text-muted:    #4a5a52;
+  --color-link:          var(--shades-367);
+  --color-bg:            var(--tints-0);
+  --color-surface:       #ffffff;
+  --color-border:        var(--tints-500);
+  --color-focus:         rgba(31, 58, 46, .35);
+
+  /* Fonts (Google Fonts are loaded in includes/header.php) */
+  --font-body:    "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-heading: "Lora", Georgia, "Times New Roman", serif;
+
+  /* Radius + shadow */
+  --radius: 8px;
+  --shadow: 0 2px 8px rgba(18, 33, 26, .10);
+
+  /* Tell Bootstrap to use our values */
+  --bs-primary: var(--base);
+  --bs-primary-rgb: 31, 58, 46;
+  --bs-body-font-family: var(--font-body);
+  --bs-body-color: var(--color-text);
+  --bs-body-bg: var(--color-bg);
+  --bs-heading-color: var(--base);
+  --bs-link-color: var(--color-link);
+  --bs-link-color-rgb: 72, 116, 97;
+  --bs-link-hover-color: var(--base);
+  --bs-link-hover-color-rgb: 31, 58, 46;
+  --bs-border-radius: var(--radius);
+}
+
+/* ---------- 2. BOOTSTRAP BASICS ---------- */
+body {
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.6;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--base);
+}
+a { color: var(--color-link); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: var(--base); }
+.text-muted, .form-text { color: var(--color-text-muted) !important; }
+
+/* Clear keyboard focus everywhere */
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+/* Buttons: same look on every page, big enough to tap on mobile */
+.btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+       font-weight: 600; border-radius: var(--radius); text-decoration: none; }
+.btn-sm { min-height: 38px; }
+
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--color-primary-hover);
+  --bs-btn-hover-border-color: var(--color-primary-hover);
+  --bs-btn-focus-shadow-rgb: 31, 58, 46;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--shades-233);
+  --bs-btn-active-border-color: var(--shades-233);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--tints-670);
+  --bs-btn-disabled-border-color: var(--tints-670);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--color-primary);
+  --bs-btn-hover-border-color: var(--color-primary);
+  --bs-btn-focus-shadow-rgb: 31, 58, 46;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--shades-233);
+  --bs-btn-active-border-color: var(--shades-233);
+  --bs-btn-disabled-color: var(--tints-670);
+  --bs-btn-disabled-border-color: var(--tints-670);
+}
+.btn-secondary {
+  --bs-btn-color: var(--shades-100);
+  --bs-btn-bg: var(--shades-767);
+  --bs-btn-border-color: var(--shades-767);
+  --bs-btn-hover-color: var(--shades-100);
+  --bs-btn-hover-bg: var(--shades-633);
+  --bs-btn-hover-border-color: var(--shades-633);
+  --bs-btn-active-color: var(--shades-100);
+  --bs-btn-active-bg: var(--shades-633);
+  --bs-btn-active-border-color: var(--shades-633);
+}
+
+/* Forms */
+.form-label { font-weight: 600; color: var(--color-text); }
+.form-control, .form-select {
+  min-height: 44px;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.form-control::placeholder { color: #5d6d65; opacity: 1; }
+.form-control:focus, .form-select:focus {
+  border-color: var(--base);
+  box-shadow: 0 0 0 .25rem var(--color-focus);
+}
+.form-control.is-invalid, .form-select.is-invalid { border-color: #b3261e; }
+.invalid-feedback { color: #8c1d18; font-weight: 500; }
+.form-check-input:checked { background-color: var(--base); border-color: var(--base); }
+
+/* Alerts (flash messages): success, danger, warning, info */
+.alert { border-radius: var(--radius); border-width: 1px; font-weight: 500; }
+.alert-success { --bs-alert-color: #14391f; --bs-alert-bg: #d9eee0; --bs-alert-border-color: var(--shades-500); }
+.alert-danger  { --bs-alert-color: #7a1f14; --bs-alert-bg: #f9dad6; --bs-alert-border-color: #d9776b; }
+.alert-warning { --bs-alert-color: #5c4300; --bs-alert-bg: #ffefb8; --bs-alert-border-color: #d9a900; }
+.alert-info    { --bs-alert-color: var(--shades-233); --bs-alert-bg: var(--shades-900); --bs-alert-border-color: var(--shades-633); }
+
+/* ---------- 3. REUSABLE CLASSES ---------- */
+
+/* Price: always print with price() in PHP -> 29.90 € */
+.price { margin: 0; font-weight: 600; font-size: 1.05rem; color: var(--shades-233); white-space: nowrap; }
+
+/* Product card (use on <a> or <div>) */
+.product-card {
+  display: block; height: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--tints-170);
+  border-radius: var(--radius);
+  padding: 12px;
+  color: var(--color-text);
+  text-decoration: none;
+  transition: box-shadow .15s, border-color .15s;
+}
+.product-card:hover { border-color: var(--shades-500); box-shadow: var(--shadow); color: var(--color-text); }
+.product-card-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+                    border-radius: 6px; background: var(--shades-900); }
+.product-card-title { font-size: 1.1rem; margin: 10px 0 2px; }
+
+/* Stock badge: print with stock_badge($stock) in PHP */
+.badge-stock { display: inline-block; padding: 3px 10px; border-radius: 999px;
+               font-size: .8rem; font-weight: 600; line-height: 1.4; }
+.badge-stock--in  { background: #d9eee0; color: #14391f; }   /* In stock */
+.badge-stock--low { background: #ffefb8; color: #5c4300; }   /* Only X left */
+.badge-stock--out { background: #f9dad6; color: #7a1f14; }   /* Out of stock */
+
+/* Order status badge: print with status_badge($status) in PHP */
+.status-badge { display: inline-block; padding: 3px 12px; border-radius: 999px;
+                font-size: .85rem; font-weight: 600; line-height: 1.4; border: 1px solid transparent; }
+.status-badge--pending    { background: #ffefb8; color: #5c4300; border-color: #d9a900; }  /* amber */
+.status-badge--processing { background: #d6e6f7; color: #0b3d6b; border-color: #6ea3d8; }  /* blue */
+.status-badge--shipped    { background: #e4dcf7; color: #3f2a7a; border-color: #9c86d9; }  /* purple */
+.status-badge--delivered  { background: #d1ecd9; color: #14532d; border-color: #5aa772; }  /* green */
+.status-badge--cancelled  { background: #e6e6e6; color: #3d3d3d; border-color: #a0a0a0; }  /* grey */
+
+/* ---------- 4. LAYOUT PARTS ---------- */
+.site-navbar { background: var(--base); }
+.site-navbar .navbar-brand { font-family: var(--font-heading); font-weight: 700; font-size: 1.4rem; }
+.site-navbar .nav-link { text-decoration: none; }
+
+.hero { background-color: var(--shades-367); color: #fff; text-align: center; padding: 56px 0; }
+/* Welcome banner with a photo: set the photo in the page with style="--hero-image: url('...')" */
+.hero--image {
+  display: flex; align-items: center; min-height: 320px;
+  background-image: linear-gradient(rgba(31, 58, 46, .62), rgba(31, 58, 46, .62)), var(--hero-image);
+  background-size: cover; background-position: center;
+}
+.hero--image .container { width: 100%; }
+.hero h1 { color: #fff; font-size: clamp(1.7rem, 4vw, 2.4rem); }
+.hero p { color: #fff; }
+
+.section { padding-top: 32px; }
+.section h2 { margin-bottom: 16px; }
+
+.category-card { display: flex; align-items: center; justify-content: center; text-align: center;
+                 min-height: 64px; padding: 12px 8px; font-weight: 600; color: var(--base);
+                 background: var(--shades-900); border: 1px solid var(--shades-633);
+                 border-radius: var(--radius); text-decoration: none; }
+.category-card:hover { background: var(--shades-767); color: var(--base); }
+.category-card.active { background: var(--base); color: #fff; border-color: var(--base); }
+
+.site-footer { background: var(--tints-1000); color: var(--tints-170); padding: 18px 0; font-size: .9rem; }
+.site-footer a { color: #fff; }
