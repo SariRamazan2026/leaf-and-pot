@@ -1,14 +1,13 @@
 <?php
 // =========================================================
-// Admin - Add a product (US-A02)
-// A form with name, description, price, stock, category
-// and a "Featured product" checkbox.
+// Admin - Add a product (US-A02) with an image (US-A05)
+// A form with name, description, price, stock, category,
+// image and a "Featured product" checkbox.
 // The server checks every field. If something is wrong,
 // the errors are shown and nothing is saved.
 // If everything is okay, the product is saved and we go
 // to the product list (admin/products.php, comes with US-A06).
-// The image upload comes later with US-A05,
-// until then every new product gets the picture default.jpg.
+// The image is optional: without an image the product gets default.jpg.
 // =========================================================
 
 // 1. Only admins may see this page.
@@ -16,6 +15,9 @@
 //    This must happen BEFORE any HTML and before we save anything.
 require_once __DIR__ . '/../components/auth.php';
 require_admin();
+
+// Our upload function upload_image() (US-A05)
+require_once __DIR__ . '/../components/upload.php';
 
 // $errors is a list of error messages, one for each field.
 // Example: $errors['price'] = 'Price must be greater than 0.';
@@ -45,6 +47,15 @@ $categories = mysqli_fetch_all($result, MYSQLI_ASSOC);
 // 3. The form was sent: check every field
 // ---------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    // --- Very big file ---
+    // If the whole form is bigger than post_max_size (8 MB in php.ini),
+    // PHP throws away ALL fields and $_POST is empty.
+    // CONTENT_LENGTH is the size the browser sent. So: something was sent,
+    // but nothing arrived → the file was much too big.
+    if (empty($_POST) && ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        $errors['general'] = 'The image is too big. The maximum is 2 MB. Please fill in the form again.';
+    }
 
     // --- Name ---
     // clean() removes spaces at the start and the end, removes HTML tags
@@ -122,15 +133,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // isset() = ticked → 1, not ticked → 0
     $featured_value = isset($_POST['is_featured']) ? 1 : 0;
 
+    // --- Image (US-A05) ---
+    // Without a new image the product gets the default picture.
+    $image = 'default.jpg';
+
+    // Was a file chosen? UPLOAD_ERR_NO_FILE means: the file field was empty.
+    $image_chosen = isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE;
+
+    if (count($errors) === 0) {
+        // Only upload the image when all other fields are okay.
+        // Otherwise we would save image files for products that are never saved.
+        $upload = upload_image($_FILES['image'] ?? null);
+
+        if ($upload['error'] !== '') {
+            // Wrong type, too big, ... → show the message under the file field
+            $errors['image'] = $upload['error'];
+        } elseif ($upload['file'] !== '') {
+            // The upload worked: use the new file name
+            $image = $upload['file'];
+        }
+    } elseif ($image_chosen) {
+        // There are other errors. A browser can't keep a chosen file
+        // in the file field, so the admin has to choose it again.
+        $errors['image'] = 'Please choose the image again.';
+    }
+
 
     // ---------------------------------------------------------
     // 4. No errors: save the new product
     // ---------------------------------------------------------
     if (count($errors) === 0) {
-
-        // The image upload comes with US-A05.
-        // Until then every new product gets the default picture.
-        $image = 'default.jpg';
 
         // Turn the checked texts into numbers for the database
         $price = (float) $price_value;
@@ -187,7 +219,10 @@ require_once __DIR__ . '/components/admin-header.php';
              The server checks everything again above (browser checks can be skipped).
              Every field gets the class "is-invalid" (red border) if it has an error,
              and the error text is shown under it in "invalid-feedback". -->
-        <form method="post" action="<?= BASE_URL ?>admin/product-form.php" style="max-width: 600px;">
+        <!-- enctype="multipart/form-data" is needed, otherwise the browser
+             does not send the image file (only its name). -->
+        <form method="post" action="<?= BASE_URL ?>admin/product-form.php"
+              enctype="multipart/form-data" style="max-width: 600px;">
 
             <!-- Name -->
             <div class="mb-3">
@@ -259,6 +294,20 @@ require_once __DIR__ . '/components/admin-header.php';
                 <?php if (isset($errors['category_id'])): ?>
                     <div class="invalid-feedback"><?= e($errors['category_id']) ?></div>
                 <?php endif; ?>
+            </div>
+
+            <!-- Image (US-A05): optional, so no "required".
+                 accept=... only shows these files in the file window,
+                 the real check happens on the server in upload_image(). -->
+            <div class="mb-3">
+                <label for="image" class="form-label">Image</label>
+                <input type="file" id="image" name="image"
+                       class="form-control <?= isset($errors['image']) ? 'is-invalid' : '' ?>"
+                       accept=".jpg,.jpeg,.png,.webp">
+                <?php if (isset($errors['image'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['image']) ?></div>
+                <?php endif; ?>
+                <div class="form-text">JPG, PNG or WEBP, max. 2 MB · no image → default image</div>
             </div>
 
             <!-- Featured: "checked" keeps the tick after an error -->
