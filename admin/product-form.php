@@ -1,0 +1,280 @@
+<?php
+// =========================================================
+// Admin - Add a product (US-A02)
+// A form with name, description, price, stock, category
+// and a "Featured product" checkbox.
+// The server checks every field. If something is wrong,
+// the errors are shown and nothing is saved.
+// If everything is okay, the product is saved and we go
+// to the product list (admin/products.php, comes with US-A06).
+// The image upload comes later with US-A05,
+// until then every new product gets the picture default.jpg.
+// =========================================================
+
+// 1. Only admins may see this page.
+//    auth.php also loads functions.php and db-connect.php for us.
+//    This must happen BEFORE any HTML and before we save anything.
+require_once __DIR__ . '/../components/auth.php';
+require_admin();
+
+// $errors is a list of error messages, one for each field.
+// Example: $errors['price'] = 'Price must be greater than 0.';
+// An empty list means: no errors.
+$errors = [];
+
+// The values we put back into the form.
+// At the start they are empty, after sending the form
+// they hold what the admin typed (so nothing gets lost).
+$name_value = '';
+$description_value = '';
+$price_value = '';
+$stock_value = '';
+$category_value = 0;
+$featured_value = 0;
+
+
+// ---------------------------------------------------------
+// 2. Load all categories for the dropdown
+// ---------------------------------------------------------
+// There is no user input in this query, so we don't need a prepared statement.
+$result = mysqli_query($connect, "SELECT id, name FROM categories ORDER BY name");
+$categories = mysqli_fetch_all($result, MYSQLI_ASSOC);
+
+
+// ---------------------------------------------------------
+// 3. The form was sent: check every field
+// ---------------------------------------------------------
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    // --- Name ---
+    // clean() removes spaces at the start and the end, removes HTML tags
+    // and turns special characters like & into &amp;.
+    // ?? '' means: if the field is missing, use an empty text.
+    $name_value = clean($_POST['name'] ?? '');
+
+    if ($name_value === '') {
+        $errors['name'] = 'Please enter a product name.';
+    } elseif (mb_strlen($name_value) > 100) {
+        // The column "name" in the database is VARCHAR(100).
+        // mb_strlen() counts letters correctly, also special ones like ä.
+        $errors['name'] = 'The name can have at most 100 characters.';
+    }
+
+    // --- Description ---
+    $description_value = clean($_POST['description'] ?? '');
+
+    if ($description_value === '') {
+        $errors['description'] = 'Please enter a description.';
+    }
+
+    // --- Price ---
+    // We don't use clean() here, because a price is only a number.
+    // trim() removes spaces. str_replace() turns a comma into a dot,
+    // so "29,90" works the same as "29.90".
+    $price_value = str_replace(',', '.', trim($_POST['price'] ?? ''));
+
+    if ($price_value === '') {
+        $errors['price'] = 'Please enter a price.';
+    } elseif (!is_numeric($price_value)) {
+        // is_numeric() checks if the text is a number (e.g. "abc" is not)
+        $errors['price'] = 'The price must be a number, e.g. 29.90.';
+    } elseif ($price_value <= 0) {
+        $errors['price'] = 'Price must be greater than 0.';
+    } elseif ($price_value > 99999999.99) {
+        // The column "price" is DECIMAL(10,2): at most 99999999.99
+        $errors['price'] = 'The price is too high.';
+    } elseif (round($price_value, 2) != $price_value) {
+        // round(..., 2) keeps 2 numbers after the dot.
+        // If the price changes by rounding, it had more than 2 (e.g. 1.999).
+        $errors['price'] = 'The price can have at most 2 numbers after the dot.';
+    }
+
+    // --- Stock ---
+    $stock_value = trim($_POST['stock'] ?? '');
+
+    if ($stock_value === '') {
+        $errors['stock'] = 'Please enter the stock.';
+    } elseif (!ctype_digit($stock_value)) {
+        // ctype_digit() is only true if there are ONLY digits 0-9 in the text.
+        // So "-3" (minus) and "1.5" (dot) are rejected, "0" and "12" are okay.
+        $errors['stock'] = 'Stock must be a whole number (0 or more).';
+    } elseif ((int) $stock_value > 2147483647) {
+        // The column "stock" is INT, the biggest INT number is 2147483647
+        $errors['stock'] = 'The stock number is too big.';
+    }
+
+    // --- Category ---
+    // (int) turns the value into a whole number, something wrong becomes 0
+    $category_value = (int) ($_POST['category_id'] ?? 0);
+
+    // Check on the server that this category really exists.
+    // (The dropdown could be changed in the browser.)
+    $stmt = mysqli_prepare($connect, "SELECT id FROM categories WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, "i", $category_value);
+    mysqli_stmt_execute($stmt);
+
+    if (!mysqli_fetch_assoc(mysqli_stmt_get_result($stmt))) {
+        $errors['category_id'] = 'Please choose a category.';
+    }
+
+    // --- Featured ---
+    // A checkbox is only sent when it is ticked.
+    // isset() = ticked → 1, not ticked → 0
+    $featured_value = isset($_POST['is_featured']) ? 1 : 0;
+
+
+    // ---------------------------------------------------------
+    // 4. No errors: save the new product
+    // ---------------------------------------------------------
+    if (count($errors) === 0) {
+
+        // The image upload comes with US-A05.
+        // Until then every new product gets the default picture.
+        $image = 'default.jpg';
+
+        // Turn the checked texts into numbers for the database
+        $price = (float) $price_value;
+        $stock = (int) $stock_value;
+
+        // is_active is not in the list: the database sets it to 1 (visible in the shop).
+        // "issdisi" = the types of the 7 values in the same order:
+        // i = integer (whole number), s = string (text), d = double (number with a dot)
+        $stmt = mysqli_prepare($connect,
+            "INSERT INTO products (category_id, name, description, price, stock, image, is_featured)
+             VALUES (?, ?, ?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($stmt, "issdisi",
+            $category_value, $name_value, $description_value, $price, $stock, $image, $featured_value);
+
+        try {
+            mysqli_stmt_execute($stmt);
+
+            // Success: show a message on the next page and go to the product list.
+            // The redirect also stops the browser from sending the form again (F5).
+            set_flash('success', 'Product created.');
+            redirect('admin/products.php');
+
+        } catch (mysqli_sql_exception $ex) {
+            // Should not happen, because we checked everything above
+            $errors['general'] = 'Something went wrong. Please try again.';
+        }
+    }
+}
+
+
+// ---------------------------------------------------------
+// 5. HTML
+// ---------------------------------------------------------
+$page_title = "Add Product";
+require_once __DIR__ . '/components/admin-header.php';
+?>
+
+<div class="admin-layout">
+
+    <?php require_once __DIR__ . '/components/sidebar.php'; ?>
+
+    <main class="admin-content">
+        <!-- Messages from set_flash() -->
+        <?php show_flash(); ?>
+
+        <h1>Add Product</h1>
+
+        <?php if (isset($errors['general'])): ?>
+            <!-- Error that does not belong to one field -->
+            <div class="alert alert-danger"><?= e($errors['general']) ?></div>
+        <?php endif; ?>
+
+        <!-- The browser checks "required", "maxlength", "min" and "step" first.
+             The server checks everything again above (browser checks can be skipped).
+             Every field gets the class "is-invalid" (red border) if it has an error,
+             and the error text is shown under it in "invalid-feedback". -->
+        <form method="post" action="<?= BASE_URL ?>admin/product-form.php" style="max-width: 600px;">
+
+            <!-- Name -->
+            <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" id="name" name="name"
+                       class="form-control <?= isset($errors['name']) ? 'is-invalid' : '' ?>"
+                       placeholder="Monstera"
+                       value="<?= e($name_value) ?>"
+                       maxlength="100" required>
+                <?php if (isset($errors['name'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['name']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-3">
+                <label for="description" class="form-label">Description (light and water needs)</label>
+                <textarea id="description" name="description" rows="4"
+                          class="form-control <?= isset($errors['description']) ? 'is-invalid' : '' ?>"
+                          placeholder="Bright indirect light. Water once a week."
+                          required><?= e($description_value) ?></textarea>
+                <?php if (isset($errors['description'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['description']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Price: min="0.01" = greater than 0, step="0.01" = 2 numbers after the dot -->
+            <div class="mb-3">
+                <label for="price" class="form-label">Price (€)</label>
+                <input type="number" id="price" name="price"
+                       class="form-control <?= isset($errors['price']) ? 'is-invalid' : '' ?>"
+                       placeholder="29.90"
+                       value="<?= e($price_value) ?>"
+                       min="0.01" step="0.01" required>
+                <?php if (isset($errors['price'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['price']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Stock: min="0" and step="1" = whole number, 0 or more -->
+            <div class="mb-3">
+                <label for="stock" class="form-label">Stock</label>
+                <input type="number" id="stock" name="stock"
+                       class="form-control <?= isset($errors['stock']) ? 'is-invalid' : '' ?>"
+                       placeholder="10"
+                       value="<?= e($stock_value) ?>"
+                       min="0" step="1" required>
+                <?php if (isset($errors['stock'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['stock']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Category: the options come from the database.
+                 The first option has an empty value, so "required" works. -->
+            <div class="mb-3">
+                <label for="category_id" class="form-label">Category</label>
+                <select id="category_id" name="category_id"
+                        class="form-select <?= isset($errors['category_id']) ? 'is-invalid' : '' ?>"
+                        required>
+                    <option value="">Please choose a category</option>
+                    <!-- "selected" keeps the chosen category after an error -->
+                    <?php foreach ($categories as $category): ?>
+                        <option value="<?= $category['id'] ?>"
+                            <?= (int) $category['id'] === $category_value ? 'selected' : '' ?>>
+                            <?= e($category['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <?php if (isset($errors['category_id'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['category_id']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Featured: "checked" keeps the tick after an error -->
+            <div class="mb-3 form-check">
+                <input type="checkbox" id="is_featured" name="is_featured" value="1"
+                       class="form-check-input"
+                       <?= $featured_value === 1 ? 'checked' : '' ?>>
+                <label for="is_featured" class="form-check-label">Featured product (shown on the home page)</label>
+            </div>
+
+            <!-- Buttons: "Cancel" goes back to the product list without saving -->
+            <button type="submit" class="btn btn-admin">Save</button>
+            <a href="<?= BASE_URL ?>admin/products.php" class="btn btn-secondary">Cancel</a>
+        </form>
+    </main>
+
+</div>
+
+<?php require_once __DIR__ . '/../components/footer.php'; ?>
