@@ -1,13 +1,17 @@
 <?php
 // =========================================================
 // Admin - Add a product (US-A02) with an image (US-A05)
+//         and edit a product (US-A03)
 // A form with name, description, price, stock, category,
 // image and a "Featured product" checkbox.
+//   product-form.php        → add a new product
+//   product-form.php?id=5   → edit product 5 (the form is filled in)
 // The server checks every field. If something is wrong,
 // the errors are shown and nothing is saved.
 // If everything is okay, the product is saved and we go
 // to the product list (admin/products.php, comes with US-A06).
-// The image is optional: without an image the product gets default.jpg.
+// The image is optional: a new product without an image gets default.jpg,
+// an edited product without a new image keeps its old image.
 // =========================================================
 
 // 1. Only admins may see this page.
@@ -34,6 +38,11 @@ $stock_value = '';
 $category_value = 0;
 $featured_value = 0;
 
+// $product_id is the id of the product we edit (0 = we add a new one).
+// $current_image is the image file the product has now (only when editing).
+$product_id = 0;
+$current_image = '';
+
 
 // ---------------------------------------------------------
 // 2. Load all categories for the dropdown
@@ -44,7 +53,51 @@ $categories = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
 
 // ---------------------------------------------------------
-// 3. The form was sent: check every field
+// 3. Edit mode (US-A03): which product do we edit?
+// ---------------------------------------------------------
+// The id comes from the link (?id=5) when the page is opened,
+// or from the hidden field "id" when the form is sent.
+// (The hidden field is only in the form when we edit, see the HTML below.)
+// (int) turns it into a whole number, something wrong like "abc" becomes 0,
+// and no product has the id 0, so we show "Product not found".
+if (isset($_GET['id']) || isset($_POST['id'])) {
+
+    if (isset($_GET['id'])) {
+        $product_id = (int) $_GET['id'];
+    } else {
+        $product_id = (int) $_POST['id'];
+    }
+    // Load the product. We also load hidden products (is_active = 0),
+    // because the admin may edit them too.
+    $stmt = mysqli_prepare($connect, "SELECT * FROM products WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, "i", $product_id);
+    mysqli_stmt_execute($stmt);
+    $product = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+    if (!$product) {
+        // Wrong id: message + back to the product list (no error page)
+        set_flash('warning', 'Product not found.');
+        redirect('admin/products.php');
+    }
+
+    // Remember the old image, so we can keep it if no new one is chosen
+    $current_image = $product['image'];
+
+    // Fill the form with the saved data (only when the page is opened,
+    // after sending the form it shows what the admin typed)
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        $name_value = $product['name'];
+        $description_value = $product['description'];
+        $price_value = $product['price'];
+        $stock_value = $product['stock'];
+        $category_value = (int) $product['category_id'];
+        $featured_value = (int) $product['is_featured'];
+    }
+}
+
+
+// ---------------------------------------------------------
+// 4. The form was sent: check every field
 // ---------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -134,8 +187,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $featured_value = isset($_POST['is_featured']) ? 1 : 0;
 
     // --- Image (US-A05) ---
-    // Without a new image the product gets the default picture.
-    $image = 'default.jpg';
+    // Without a new image:
+    //   - a new product gets the default picture
+    //   - an edited product keeps its old picture (US-A03)
+    if ($product_id > 0) {
+        $image = $current_image;
+    } else {
+        $image = 'default.jpg';
+    }
 
     // Was a file chosen? UPLOAD_ERR_NO_FILE means: the file field was empty.
     $image_chosen = isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE;
@@ -160,7 +219,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
     // ---------------------------------------------------------
-    // 4. No errors: save the new product
+    // 5. No errors: save the product
     // ---------------------------------------------------------
     if (count($errors) === 0) {
 
@@ -168,21 +227,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $price = (float) $price_value;
         $stock = (int) $stock_value;
 
-        // is_active is not in the list: the database sets it to 1 (visible in the shop).
-        // "issdisi" = the types of the 7 values in the same order:
-        // i = integer (whole number), s = string (text), d = double (number with a dot)
-        $stmt = mysqli_prepare($connect,
-            "INSERT INTO products (category_id, name, description, price, stock, image, is_featured)
-             VALUES (?, ?, ?, ?, ?, ?, ?)");
-        mysqli_stmt_bind_param($stmt, "issdisi",
-            $category_value, $name_value, $description_value, $price, $stock, $image, $featured_value);
+        if ($product_id > 0) {
+            // Edit (US-A03): change this one product.
+            // We only change the table "products". The table "order_items"
+            // has its own unit_price for every old order, so old orders
+            // keep the price they had when they were ordered.
+            // "issdisii" = 8 values: the 7 from below + the id at the end
+            $stmt = mysqli_prepare($connect,
+                "UPDATE products
+                 SET category_id = ?, name = ?, description = ?, price = ?, stock = ?, image = ?, is_featured = ?
+                 WHERE id = ?");
+            mysqli_stmt_bind_param($stmt, "issdisii",
+                $category_value, $name_value, $description_value, $price, $stock, $image, $featured_value, $product_id);
+            $success_message = 'Product updated.';
+        } else {
+            // New product (US-A02).
+            // is_active is not in the list: the database sets it to 1 (visible in the shop).
+            // "issdisi" = the types of the 7 values in the same order:
+            // i = integer (whole number), s = string (text), d = double (number with a dot)
+            $stmt = mysqli_prepare($connect,
+                "INSERT INTO products (category_id, name, description, price, stock, image, is_featured)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)");
+            mysqli_stmt_bind_param($stmt, "issdisi",
+                $category_value, $name_value, $description_value, $price, $stock, $image, $featured_value);
+            $success_message = 'Product created.';
+        }
 
         try {
             mysqli_stmt_execute($stmt);
 
             // Success: show a message on the next page and go to the product list.
             // The redirect also stops the browser from sending the form again (F5).
-            set_flash('success', 'Product created.');
+            set_flash('success', $success_message);
             redirect('admin/products.php');
 
         } catch (mysqli_sql_exception $ex) {
@@ -194,9 +270,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
 // ---------------------------------------------------------
-// 5. HTML
+// 6. HTML
 // ---------------------------------------------------------
-$page_title = "Add Product";
+// The same page has two titles: "Edit Product" or "Add Product"
+if ($product_id > 0) {
+    $page_title = "Edit Product";
+} else {
+    $page_title = "Add Product";
+}
 require_once __DIR__ . '/components/admin-header.php';
 ?>
 
@@ -208,7 +289,7 @@ require_once __DIR__ . '/components/admin-header.php';
         <!-- Messages from set_flash() -->
         <?php show_flash(); ?>
 
-        <h1>Add Product</h1>
+        <h1><?= $page_title ?></h1>
 
         <?php if (isset($errors['general'])): ?>
             <!-- Error that does not belong to one field -->
@@ -223,6 +304,11 @@ require_once __DIR__ . '/components/admin-header.php';
              does not send the image file (only its name). -->
         <form method="post" action="<?= BASE_URL ?>admin/product-form.php"
               enctype="multipart/form-data" style="max-width: 600px;">
+
+            <?php if ($product_id > 0): ?>
+                <!-- Only when editing: the id of the product, sent with the form -->
+                <input type="hidden" name="id" value="<?= $product_id ?>">
+            <?php endif; ?>
 
             <!-- Name -->
             <div class="mb-3">
@@ -301,13 +387,27 @@ require_once __DIR__ . '/components/admin-header.php';
                  the real check happens on the server in upload_image(). -->
             <div class="mb-3">
                 <label for="image" class="form-label">Image</label>
+
+                <?php if ($product_id > 0): ?>
+                    <!-- Only when editing: show the image the product has now -->
+                    <div class="mb-2">
+                        <img src="<?= BASE_URL ?>images/products/<?= e($current_image) ?>"
+                             alt="Current image" class="img-thumbnail" style="max-width: 150px;">
+                        <div class="form-text">Current image. Choose a new file only if you want to change it.</div>
+                    </div>
+                <?php endif; ?>
+
                 <input type="file" id="image" name="image"
                        class="form-control <?= isset($errors['image']) ? 'is-invalid' : '' ?>"
                        accept=".jpg,.jpeg,.png,.webp">
                 <?php if (isset($errors['image'])): ?>
                     <div class="invalid-feedback"><?= e($errors['image']) ?></div>
                 <?php endif; ?>
-                <div class="form-text">JPG, PNG or WEBP, max. 2 MB · no image → default image</div>
+                <?php if ($product_id > 0): ?>
+                    <div class="form-text">JPG, PNG or WEBP, max. 2 MB · no new image → the old image stays</div>
+                <?php else: ?>
+                    <div class="form-text">JPG, PNG or WEBP, max. 2 MB · no image → default image</div>
+                <?php endif; ?>
             </div>
 
             <!-- Featured: "checked" keeps the tick after an error -->
