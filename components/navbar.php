@@ -17,7 +17,7 @@ function nav_active($page)
 <nav class="navbar navbar-expand-lg site-navbar border-bottom">
     <div class="container">
         <a class="navbar-brand fw-bold" href="<?= BASE_URL ?>index.php">
-            <i class="bi bi-flower1"></i> Leaf &amp; Pot
+            <i class="bi bi-flower1"></i> Leaf & Pot
         </a>
 
         <!-- Mobile menu button -->
