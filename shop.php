@@ -3,19 +3,19 @@ require_once __DIR__ . '/components/functions.php';
 require_once __DIR__ . '/components/db-connect.php';
 require_once __DIR__ . '/components/badges.php';
 
-// 1. Read the filter values from the URL (shop.php?category=3&q=mint&sort=price_asc)
+// 1. Read the filter values from the URL (shop.php?category=3&search=mint&sort=price_asc)
 $category_id = isset($_GET['category']) ? (int)$_GET['category'] : 0;
-$search      = trim($_GET['q'] ?? '');
-$sort        = $_GET['sort'] ?? 'name';
+$search      = trim($_GET['search'] ?? '');
+$sort        = $_GET['sort'] ?? 'default';
 
 // Only these sort options are allowed (safe for SQL)
 $sort_options = [
-    'name'       => ['label' => 'Name A-Z',           'sql' => 'p.name ASC'],
+    'default'    => ['label' => 'Sort by price',      'sql' => 'p.id ASC'],
     'price_asc'  => ['label' => 'Price: low to high', 'sql' => 'p.price ASC'],
     'price_desc' => ['label' => 'Price: high to low', 'sql' => 'p.price DESC'],
 ];
 if (!isset($sort_options[$sort])) {
-    $sort = 'name';
+    $sort = 'default';
 }
 
 // 2. Build the query: only active products; category filter + search work together
@@ -29,13 +29,14 @@ if ($category_id > 0) {
     $params[] = $category_id;
 }
 if ($search !== '') {
-    $where[]  = "(p.name LIKE ? OR c.name LIKE ?)";   // name OR category
-    $types   .= 'ss';
+    $where[]  = "(p.name LIKE ? OR c.name LIKE ? OR p.description LIKE ?)";   // name OR category OR description
+    $types   .= 'sss';
+    $params[] = '%' . $search . '%';
     $params[] = '%' . $search . '%';
     $params[] = '%' . $search . '%';
 }
 
-$sql = "SELECT p.id, p.name, p.price, p.stock, p.image, c.name AS category
+$sql = "SELECT p.id, p.name, p.description, p.price, p.stock, p.image, c.name AS category
         FROM products p
         JOIN categories c ON c.id = p.category_id
         WHERE " . implode(' AND ', $where) . "
@@ -55,7 +56,7 @@ $categories = mysqli_fetch_all($result, MYSQLI_ASSOC);
 $current = [
     'category' => $category_id > 0 ? $category_id : null,
     'q'        => $search !== '' ? $search : null,
-    'sort'     => $sort !== 'name' ? $sort : null,
+    'sort'     => $sort !== 'default' ? $sort : null,
 ];
 function shop_link($current, $changes) {
     $params = array_filter(array_merge($current, $changes), function ($v) {
@@ -94,9 +95,9 @@ require_once __DIR__ . '/components/navbar.php';
           <input type="hidden" name="category" value="<?= $category_id ?>">
         <?php endif; ?>
         <div class="col-12 col-md">
-          <label class="visually-hidden" for="q">Search by name or category</label>
+          <label class="visually-hidden" for="q">Search by name, category or care info</label>
           <input class="form-control" type="search" id="q" name="q" value="<?= e($search) ?>"
-                 placeholder="Search by name or category">
+                 placeholder="Search by name, category or care info">
         </div>
         <div class="col-8 col-md-auto">
           <label class="visually-hidden" for="sort">Sort by</label>
@@ -132,6 +133,7 @@ require_once __DIR__ . '/components/navbar.php';
                 <?php endif; ?>
                 <h3 class="product-card-title"><?= e($p['name']) ?></h3>
                 <p class="text-muted small mb-1"><?= e($p['category']) ?></p>
+                <p class="small mb-2"><?= e(mb_strimwidth($p['description'], 0, 90, '...')) ?></p>
                 <p class="price"><?= format_price($p['price']) ?></p>
                 <?= stock_badge($p['stock']) ?>
               </a>

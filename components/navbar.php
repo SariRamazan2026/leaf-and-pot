@@ -13,12 +13,34 @@ function nav_active($page)
     global $current_page;
     return $current_page === $page ? 'active' : '';
 }
+
+// Number of items in the cart (only for logged-in customers, admins have no cart)
+$cart_items = (is_logged_in() && !is_admin()) ? (int)cart_count($connect) : 0;
 ?>
-<nav class="navbar navbar-expand-lg site-navbar border-bottom">
+<!-- data-bs-theme="dark" = white text on our dark green navbar -->
+<nav class="navbar navbar-expand-lg site-navbar border-bottom" data-bs-theme="dark">
     <div class="container">
         <a class="navbar-brand fw-bold" href="<?= BASE_URL ?>index.php">
             <i class="bi bi-flower1"></i> Leaf & Pot
         </a>
+
+        <!-- Heart + cart: OUTSIDE the collapsing menu, so they stay at the top on mobile too -->
+        <?php if (!is_admin()): ?>
+            <div class="nav-icons d-flex align-items-center ms-auto me-2 order-lg-last">
+                <a class="nav-icon <?= nav_active('wishlist.php') ?>" href="<?= BASE_URL ?>wishlist.php" aria-label="Wishlist">
+                    <i class="bi bi-heart"></i>
+                </a>
+
+                
+                <a class="nav-icon <?= nav_active('cart.php') ?>" href="<?= BASE_URL ?>cart.php"
+                   aria-label="Cart, <?= $cart_items ?> items">
+                    <i class="bi bi-cart3"></i>
+                    <?php if ($cart_items > 0): ?>
+                        <span class="nav-badge"><?= $cart_items ?></span>
+                    <?php endif; ?>
+                </a>
+            </div>
+        <?php endif; ?>
 
         <!-- Mobile menu button -->
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
@@ -37,7 +59,7 @@ function nav_active($page)
             <form class="d-flex my-2 my-lg-0 me-lg-3" action="<?= BASE_URL ?>shop.php" method="get" role="search">
                 <input class="form-control form-control-sm me-2" type="search" name="search" placeholder="Search plants…"
                        value="<?= htmlspecialchars($_GET['search'] ?? '') ?>" aria-label="Search">
-                <button class="btn btn-sm btn-outline-success" type="submit"><i class="bi bi-search"></i></button>
+                <button class="btn btn-sm btn-light" type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
             </form>
 
             <!-- Right: depends on who is logged in -->
@@ -52,13 +74,7 @@ function nav_active($page)
                         <!-- Admin -->
                         <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>admin/dashboard.php"><i class="bi bi-speedometer2"></i> Admin</a></li>
                     <?php else: ?>
-                        <!-- User -->
-                        <li class="nav-item">
-                            <a class="nav-link <?= nav_active('cart.php') ?>" href="<?= BASE_URL ?>cart.php">
-                                <i class="bi bi-cart3"></i> Cart
-                                <span class="badge rounded-pill text-bg-success"><?= cart_count($connect) ?></span>
-                            </a>
-                        </li>
+                        <!-- User (the cart is now an icon at the top) -->
                         <li class="nav-item"><a class="nav-link <?= nav_active('orders.php') ?>" href="<?= BASE_URL ?>orders.php">My orders</a></li>
                     <?php endif; ?>
 
