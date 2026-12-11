@@ -2,6 +2,7 @@
 require_once __DIR__ . '/components/functions.php';
 require_once __DIR__ . '/components/db-connect.php';
 require_once __DIR__ . '/components/badges.php';
+require_once __DIR__ . '/components/add-to-cart.php';
 
 // 1. Read the filter values from the URL (shop.php?category=3&q=mint&sort=price_asc)
 $category_id = isset($_GET['category']) ? (int)$_GET['category'] : 0;
@@ -114,7 +115,7 @@ require_once __DIR__ . '/components/navbar.php';
       <p class="text-muted">
         <?= count($products) ?> <?= count($products) === 1 ? 'plant' : 'plants' ?> found
         <?php if ($search !== '' || $category_id > 0): ?>
-          &; <a href="<?= BASE_URL ?>shop.php">Show all</a>
+          · <a href="<?= BASE_URL ?>shop.php">Show all</a>
         <?php endif; ?>
       </p>
 
@@ -135,6 +136,8 @@ require_once __DIR__ . '/components/navbar.php';
                 <p class="price"><?= format_price($p['price']) ?></p>
                 <?= stock_badge($p['stock']) ?>
               </a>
+              <!-- Add to cart (US-R04, Ramazan) -->
+              <div class="mt-2"><?= add_to_cart_form($p) ?></div>
             </div>
           <?php endforeach; ?>
         </div>
