@@ -1,10 +1,12 @@
 <?php
 // =========================================================
-// Admin - Product list with stock (US-A06)
+// Admin - Product list with stock (US-A06) + delete / restore (US-A04)
 // Shows ALL products (visible and hidden) in a table:
-// image, name, category, price, stock, status and an Edit button.
+// image, name, category, price, stock, status and the buttons
+// Edit, Delete (hide) and Restore (show again).
 // Stock 0 is marked red "Out of stock", stock 5 or less is marked "Low".
 // The stock itself is changed in the product form (product-form.php?id=...).
+// Hidden products (is_active = 0) are shown greyed out.
 // =========================================================
 
 // 1. Only admins may see this page.
@@ -84,7 +86,9 @@ require_once __DIR__ . '/components/admin-header.php';
                                 $image = 'default.jpg';
                             }
                             ?>
-                            <tr>
+                            <!-- Hidden products (US-A04) are greyed out:
+                                 table-secondary = gray background, text-muted = gray text -->
+                            <tr class="<?= $product['is_active'] == 0 ? 'table-secondary text-muted' : '' ?>">
                                 <!-- Small picture (thumbnail), 50px wide -->
                                 <td>
                                     <img src="<?= BASE_URL ?>images/products/<?= e($image) ?>"
@@ -123,6 +127,32 @@ require_once __DIR__ . '/components/admin-header.php';
                                        class="btn btn-sm btn-admin">
                                         <i class="bi bi-pencil"></i> Edit
                                     </a>
+
+                                    <?php if ($product['is_active'] == 1): ?>
+                                        <!-- "Delete" (US-A04) is a small POST form, not a link.
+                                             It does not really delete, it only hides the product
+                                             (product-delete.php sets is_active = 0).
+                                             onsubmit: the browser asks first, "Cancel" = nothing is sent.
+                                             d-inline keeps the button next to "Edit". -->
+                                        <form method="post" action="<?= BASE_URL ?>admin/product-delete.php"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Remove this product from the shop?');">
+                                            <input type="hidden" name="id" value="<?= $product['id'] ?>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    <?php else: ?>
+                                        <!-- "Restore" makes a hidden product visible again
+                                             (product-restore.php sets is_active = 1) -->
+                                        <form method="post" action="<?= BASE_URL ?>admin/product-restore.php"
+                                              class="d-inline">
+                                            <input type="hidden" name="id" value="<?= $product['id'] ?>">
+                                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                                <i class="bi bi-arrow-counterclockwise"></i> Restore
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
