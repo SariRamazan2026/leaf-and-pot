@@ -4,7 +4,7 @@
 ?>
 <footer class="site-footer mt-auto py-4 border-top">
     <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-        <span>&; <?= date('Y') ?> Leaf & Pot · Plants for everyone</span>
+        <span>&copy; <?= date('Y') ?> Leaf & Pot · Plants for everyone</span>
         <nav class="d-flex gap-3">
             <a href="<?= BASE_URL ?>index.php" class="text-decoration-none">Home</a>
             <a href="<?= BASE_URL ?>shop.php" class="text-decoration-none">Shop</a>
