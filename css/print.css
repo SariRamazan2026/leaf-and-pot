@@ -1,0 +1,43 @@
+/* =========================================================
+   Print styles for the order receipt (receipt.php)
+   Everything in "@media print" only works when the page is printed
+   (or in the print preview). On the screen nothing changes.
+   ========================================================= */
+
+@media print {
+
+    /* The paper: A4 with a small border around the page */
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
+    /* Hide everything that is not part of the receipt:
+       the navbar, the footer, messages and the buttons.
+       !important wins over Bootstrap classes like "d-flex". */
+    .site-navbar,
+    .site-footer,
+    .alert,
+    .no-print {
+        display: none !important;
+    }
+
+    /* Black text on white paper, a normal font size */
+    body {
+        color: black;
+        background: white;
+        font-size: 12pt;
+    }
+
+    /* No frame and no extra space around the receipt on paper */
+    .receipt {
+        border: none !important;
+        padding: 0 !important;
+    }
+
+    /* Remove the space of the main container */
+    main.container {
+        margin: 0 !important;
+        max-width: 100%;
+    }
+}
