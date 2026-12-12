@@ -86,7 +86,13 @@ require_once __DIR__ . '/components/admin-header.php';
         <!-- Title on the left, "Back to orders" on the right -->
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
             <h1 class="mb-0">Order #<?= $order['id'] ?></h1>
-            <a href="<?= BASE_URL ?>admin/orders.php" class="btn btn-secondary">Back to orders</a>
+            <div class="d-flex gap-2">
+                <!-- Printable receipt (nice-to-have), receipt.php is in the main folder -->
+                <a href="<?= BASE_URL ?>receipt.php?id=<?= $order['id'] ?>" class="btn btn-outline-secondary">
+                    <i class="bi bi-printer"></i> Receipt
+                </a>
+                <a href="<?= BASE_URL ?>admin/orders.php" class="btn btn-secondary">Back to orders</a>
+            </div>
         </div>
 
         <!-- Two boxes next to each other (under each other on phones):
