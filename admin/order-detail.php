@@ -1,11 +1,12 @@
 <?php
 // =========================================================
-// Admin - Order details (US-A09)
+// Admin - Order details (US-A09) + change the status (US-A10)
 // Opened with admin/order-detail.php?id=12 (from the "View" button).
 // Shows the shipping name + address, the e-mail of the user,
 // the current status and all items of the order.
 // Prices come from order_items.unit_price = the price at the time
 // of the order, NOT the current price of the product.
+// The form "Update Status" sends the new status to admin/order-status.php.
 // =========================================================
 
 // 1. Only admins may see this page.
@@ -62,6 +63,10 @@ $badge_colors = [
     'cancelled'  => 'secondary',
 ];
 
+// The status values the admin may choose (US-A10).
+// The same list is checked again on the server in order-status.php.
+$allowed_statuses = ['processing', 'shipped', 'delivered'];
+
 
 // ---------------------------------------------------------
 // 4. HTML
@@ -106,11 +111,36 @@ require_once __DIR__ . '/components/admin-header.php';
                         <h2 class="h5">Status</h2>
                         <!-- date('d.m.Y H:i') = day.month.year hour:minute -->
                         <p class="mb-1">Order date: <?= date('d.m.Y H:i', strtotime($order['order_date'])) ?></p>
-                        <p class="mb-0">Current status:
+                        <p>Current status:
                             <span class="badge text-bg-<?= $badge_colors[$order['status']] ?? 'secondary' ?>">
                                 <?= e($order['status']) ?>
                             </span>
                         </p>
+
+                        <?php if ($order['status'] === 'cancelled'): ?>
+                            <!-- Cancelled orders can't be changed: no form, only this text.
+                                 (order-status.php also refuses it on the server.) -->
+                            <p class="text-danger mb-0">This order was cancelled.</p>
+                        <?php else: ?>
+                            <!-- Change the status (US-A10): a POST form to order-status.php -->
+                            <form method="post" action="<?= BASE_URL ?>admin/order-status.php">
+                                <!-- Hidden field: which order we change -->
+                                <input type="hidden" name="id" value="<?= $order['id'] ?>">
+
+                                <label for="status" class="form-label">Change status</label>
+                                <div class="d-flex gap-2">
+                                    <select id="status" name="status" class="form-select">
+                                        <?php foreach ($allowed_statuses as $status): ?>
+                                            <!-- "selected" = the current status is chosen at the start -->
+                                            <option value="<?= $status ?>" <?= $order['status'] === $status ? 'selected' : '' ?>>
+                                                <?= $status ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <button type="submit" class="btn btn-admin text-nowrap">Update Status</button>
+                                </div>
+                            </form>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
