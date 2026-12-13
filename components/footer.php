@@ -13,6 +13,9 @@ if (isset($connect) && $connect) {
 $footer_logged_in = function_exists('is_logged_in') && is_logged_in();
 ?>
 
+<!-- Font Awesome: the Visa, Mastercard and PayPal logos -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
 <footer class="site-footer mt-5">
   <div class="container">
     <div class="row g-4">
@@ -29,7 +32,7 @@ $footer_logged_in = function_exists('is_logged_in') && is_logged_in();
         <ul class="footer-links">
           <li><a href="<?= BASE_URL ?>shop.php">All plants</a></li>
           <?php foreach ($footer_categories as $cat): ?>
-            <li><a href="<?= BASE_URL ?>shop.php?category=<?= (int)$cat['id'] ?>"><?= htmlspecialchars($cat['name']) ?></a></li>
+            <li><a href="<?= BASE_URL ?>shop.php?category=<?= (int)$cat['id'] ?>"><?= htmlspecialchars($cat['name'], ENT_QUOTES, 'UTF-8', false) ?></a></li>
           <?php endforeach; ?>
         </ul>
       </div>
@@ -53,7 +56,7 @@ $footer_logged_in = function_exists('is_logged_in') && is_logged_in();
       <div class="col-12 col-md-6 col-lg-3">
         <h2 class="footer-title">Contact</h2>
         <ul class="footer-links">
-          <li><a href="mailto:support@leafandpot.test">support@leafandpot</a></li>
+          <li><a href="mailto:support@leafandpot.test">support@leafandpot.</a></li>
           <li>Vienna, Austria</li>
         </ul>
       </div>
@@ -62,8 +65,10 @@ $footer_logged_in = function_exists('is_logged_in') && is_logged_in();
     <!-- Bottom bar: copyright + payment methods -->
     <div class="footer-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
       <span>© <?= date('Y') ?> Leaf & Pot</span>
-      <span class="payment-labels" aria-label="Payment methods">
-        <span>Visa</span><span>Mastercard</span><span>PayPal</span>
+      <span class="payment-icons" role="img" aria-label="We accept Visa, Mastercard and PayPal">
+        <i class="fa-brands fa-cc-visa" aria-hidden="true" title="Visa"></i>
+        <i class="fa-brands fa-cc-mastercard" aria-hidden="true" title="Mastercard"></i>
+        <i class="fa-brands fa-cc-paypal" aria-hidden="true" title="PayPal"></i>
       </span>
     </div>
   </div>

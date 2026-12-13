@@ -44,7 +44,7 @@ require_once __DIR__ . '/components/navbar.php';
       <?php else: ?>
         <div class="product-card-img" aria-hidden="true"></div>
       <?php endif; ?>
-      <p class="mt-3"><a href="<?= BASE_URL ?>shop.php">&; Back to shop</a></p>
+      <p class="mt-3"><a href="<?= BASE_URL ?>shop.php"> Back to shop</a></p>
     </div>
 
     <!-- Details -->

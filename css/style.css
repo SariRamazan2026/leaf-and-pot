@@ -237,3 +237,6 @@ a:hover { color: var(--base); }
             background: rgba(255, 255, 255, .92); color: var(--base); box-shadow: var(--shadow); cursor: pointer; }
 .wish-btn:hover { background: #fff; color: #b3261e; }
 .wish-btn.is-liked { color: #b3261e; }
+
+/* Payment logos in the footer (Visa, Mastercard, PayPal) */
+.payment-icons i { font-size: 2.2rem; color: #fff; margin-left: 10px; vertical-align: middle; }
