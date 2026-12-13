@@ -29,9 +29,8 @@ $cart_items = (is_logged_in() && !is_admin()) ? (int)cart_count($connect) : 0;
             <div class="nav-icons d-flex align-items-center ms-auto me-2 order-lg-last">
                 <a class="nav-icon <?= nav_active('wishlist.php') ?>" href="<?= BASE_URL ?>wishlist.php" aria-label="Wishlist">
                     <i class="bi bi-heart"></i>
+                    <span class="nav-badge" id="wishCount" hidden>0</span>
                 </a>
-
-                
                 <a class="nav-icon <?= nav_active('cart.php') ?>" href="<?= BASE_URL ?>cart.php"
                    aria-label="Cart, <?= $cart_items ?> items">
                     <i class="bi bi-cart3"></i>

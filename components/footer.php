@@ -19,7 +19,7 @@ $footer_logged_in = function_exists('is_logged_in') && is_logged_in();
 
       <!-- Column 1: about the shop -->
       <div class="col-12 col-md-6 col-lg-3">
-        <div class="footer-brand">Leaf &; Pot</div>
+        <div class="footer-brand">Leaf & Pot</div>
         <p class="mt-2">Plants, pots and plant care for beginners and balcony gardeners.</p>
       </div>
 
@@ -53,7 +53,7 @@ $footer_logged_in = function_exists('is_logged_in') && is_logged_in();
       <div class="col-12 col-md-6 col-lg-3">
         <h2 class="footer-title">Contact</h2>
         <ul class="footer-links">
-          <li><a href="mailto:support@leafandpot.">support@leafandpot.</a></li>
+          <li><a href="mailto:support@leafandpot.test">support@leafandpot</a></li>
           <li>Vienna, Austria</li>
         </ul>
       </div>
@@ -61,7 +61,7 @@ $footer_logged_in = function_exists('is_logged_in') && is_logged_in();
 
     <!-- Bottom bar: copyright + payment methods -->
     <div class="footer-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <span>&; <?= date('Y') ?> Leaf &; Pot</span>
+      <span>© <?= date('Y') ?> Leaf & Pot</span>
       <span class="payment-labels" aria-label="Payment methods">
         <span>Visa</span><span>Mastercard</span><span>PayPal</span>
       </span>
@@ -69,6 +69,7 @@ $footer_logged_in = function_exists('is_logged_in') && is_logged_in();
   </div>
 </footer>
 
+<script src="<?= BASE_URL ?>js/wishlist.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -3,9 +3,9 @@ require_once __DIR__ . '/components/functions.php';
 require_once __DIR__ . '/components/db-connect.php';
 require_once __DIR__ . '/components/badges.php';
 
-// 1. Read the filter values from the URL (shop.php?category=3&search=mint&sort=price_asc)
+// 1. Read the filter values from the URL (shop.php?category=3&q=mint&sort=price_asc)
 $category_id = isset($_GET['category']) ? (int)$_GET['category'] : 0;
-$search      = trim($_GET['search'] ?? '');
+$search      = trim($_GET['search'] ?? '');   // same name as the navbar search
 $sort        = $_GET['sort'] ?? 'default';
 
 // Only these sort options are allowed (safe for SQL)
@@ -55,7 +55,7 @@ $categories = mysqli_fetch_all($result, MYSQLI_ASSOC);
 // 3. Helper: build a shop link and keep the other filters
 $current = [
     'category' => $category_id > 0 ? $category_id : null,
-    'q'        => $search !== '' ? $search : null,
+    'search'   => $search !== '' ? $search : null,
     'sort'     => $sort !== 'default' ? $sort : null,
 ];
 function shop_link($current, $changes) {
@@ -96,7 +96,7 @@ require_once __DIR__ . '/components/navbar.php';
         <?php endif; ?>
         <div class="col-12 col-md">
           <label class="visually-hidden" for="q">Search by name, category or care info</label>
-          <input class="form-control" type="search" id="q" name="q" value="<?= e($search) ?>"
+          <input class="form-control" type="search" id="q" name="search" value="<?= e($search) ?>"
                  placeholder="Search by name, category or care info">
         </div>
         <div class="col-8 col-md-auto">
@@ -115,7 +115,7 @@ require_once __DIR__ . '/components/navbar.php';
       <p class="text-muted">
         <?= count($products) ?> <?= count($products) === 1 ? 'plant' : 'plants' ?> found
         <?php if ($search !== '' || $category_id > 0): ?>
-          &; <a href="<?= BASE_URL ?>shop.php">Show all</a>
+          · <a href="<?= BASE_URL ?>shop.php">Show all</a>
         <?php endif; ?>
       </p>
 
@@ -125,18 +125,7 @@ require_once __DIR__ . '/components/navbar.php';
         <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
           <?php foreach ($products as $p): ?>
             <div class="col">
-              <a class="product-card" href="<?= BASE_URL ?>product.php?id=<?= (int)$p['id'] ?>">
-                <?php if ($p['image']): ?>
-                  <img class="product-card-img" src="<?= e(product_image_url($p['image'])) ?>" alt="<?= e($p['name']) ?>">
-                <?php else: ?>
-                  <div class="product-card-img" aria-hidden="true"></div>
-                <?php endif; ?>
-                <h3 class="product-card-title"><?= e($p['name']) ?></h3>
-                <p class="text-muted small mb-1"><?= e($p['category']) ?></p>
-                <p class="small mb-2"><?= e(mb_strimwidth($p['description'], 0, 90, '...')) ?></p>
-                <p class="price"><?= format_price($p['price']) ?></p>
-                <?= stock_badge($p['stock']) ?>
-              </a>
+              <?= product_card($p, true) ?>
             </div>
           <?php endforeach; ?>
         </div>
