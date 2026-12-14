@@ -6,13 +6,8 @@ require_once __DIR__ . '/components/badges.php';
 require_login();   // only for logged-in users
 
 // Only MY orders, newest on top.
-// Check the column names (total_price, status, created_at) against database/leaf_and_pot.sql
 $user_id = (int)$_SESSION['user_id'];
-$stmt = mysqli_prepare($connect,
-    "SELECT id, total_price, status, created_at
-     FROM orders
-     WHERE user_id = ?
-     ORDER BY created_at DESC, id DESC");
+$stmt = mysqli_prepare($connect, "SELECT id, total, status, order_date FROM orders WHERE user_id = ? ORDER BY order_date DESC, id DESC");
 mysqli_stmt_bind_param($stmt, "i", $user_id);
 mysqli_stmt_execute($stmt);
 $orders = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
@@ -46,8 +41,8 @@ require_once __DIR__ . '/components/navbar.php';
           <?php foreach ($orders as $o): ?>
             <tr>
               <td>#<?= (int)$o['id'] ?></td>
-              <td><?= e(date('d.m.Y', strtotime($o['created_at']))) ?></td>
-              <td><?= format_price($o['total_price']) ?></td>
+              <td><?= e(date('d.m.Y', strtotime($o['order_date']))) ?></td>
+              <td><?= format_price($o['total']) ?></td>
               <td><?= status_badge($o['status']) ?></td>
               <td class="text-end">
                 <a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>order-details.php?id=<?= (int)$o['id'] ?>">Details</a>

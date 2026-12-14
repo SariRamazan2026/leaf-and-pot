@@ -6,17 +6,17 @@ require_once __DIR__ . '/components/add-to-cart.php';
 
 // 1. Read the filter values from the URL (shop.php?category=3&q=mint&sort=price_asc)
 $category_id = isset($_GET['category']) ? (int)$_GET['category'] : 0;
-$search      = trim($_GET['q'] ?? '');
-$sort        = $_GET['sort'] ?? 'name';
+$search      = trim($_GET['search'] ?? '');   // same name as the navbar search
+$sort        = $_GET['sort'] ?? 'default';
 
 // Only these sort options are allowed (safe for SQL)
 $sort_options = [
-    'name'       => ['label' => 'Name A-Z',           'sql' => 'p.name ASC'],
+    'default'    => ['label' => 'Sort: default',      'sql' => 'p.id ASC'],
     'price_asc'  => ['label' => 'Price: low to high', 'sql' => 'p.price ASC'],
     'price_desc' => ['label' => 'Price: high to low', 'sql' => 'p.price DESC'],
 ];
 if (!isset($sort_options[$sort])) {
-    $sort = 'name';
+    $sort = 'default';
 }
 
 // 2. Build the query: only active products; category filter + search work together
@@ -30,13 +30,14 @@ if ($category_id > 0) {
     $params[] = $category_id;
 }
 if ($search !== '') {
-    $where[]  = "(p.name LIKE ? OR c.name LIKE ?)";   // name OR category
-    $types   .= 'ss';
+    $where[]  = "(p.name LIKE ? OR c.name LIKE ? OR p.description LIKE ?)";   // name OR category OR description
+    $types   .= 'sss';
+    $params[] = '%' . $search . '%';
     $params[] = '%' . $search . '%';
     $params[] = '%' . $search . '%';
 }
 
-$sql = "SELECT p.id, p.name, p.price, p.stock, p.image, c.name AS category
+$sql = "SELECT p.id, p.name, p.description, p.price, p.stock, p.image, c.name AS category
         FROM products p
         JOIN categories c ON c.id = p.category_id
         WHERE " . implode(' AND ', $where) . "
@@ -55,8 +56,8 @@ $categories = mysqli_fetch_all($result, MYSQLI_ASSOC);
 // 3. Helper: build a shop link and keep the other filters
 $current = [
     'category' => $category_id > 0 ? $category_id : null,
-    'q'        => $search !== '' ? $search : null,
-    'sort'     => $sort !== 'name' ? $sort : null,
+    'search'   => $search !== '' ? $search : null,
+    'sort'     => $sort !== 'default' ? $sort : null,
 ];
 function shop_link($current, $changes) {
     $params = array_filter(array_merge($current, $changes), function ($v) {
@@ -95,9 +96,9 @@ require_once __DIR__ . '/components/navbar.php';
           <input type="hidden" name="category" value="<?= $category_id ?>">
         <?php endif; ?>
         <div class="col-12 col-md">
-          <label class="visually-hidden" for="q">Search by name or category</label>
-          <input class="form-control" type="search" id="q" name="q" value="<?= e($search) ?>"
-                 placeholder="Search by name or category">
+          <label class="visually-hidden" for="q">Search by name, category or care info</label>
+          <input class="form-control" type="search" id="q" name="search" value="<?= e($search) ?>"
+                 placeholder="Search by name, category or care info">
         </div>
         <div class="col-8 col-md-auto">
           <label class="visually-hidden" for="sort">Sort by</label>
@@ -124,18 +125,8 @@ require_once __DIR__ . '/components/navbar.php';
       <?php else: ?>
         <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
           <?php foreach ($products as $p): ?>
-            <div class="col">
-              <a class="product-card" href="<?= BASE_URL ?>product.php?id=<?= (int)$p['id'] ?>">
-                <?php if ($p['image']): ?>
-                  <img class="product-card-img" src="<?= e(product_image_url($p['image'])) ?>" alt="<?= e($p['name']) ?>">
-                <?php else: ?>
-                  <div class="product-card-img" aria-hidden="true"></div>
-                <?php endif; ?>
-                <h3 class="product-card-title"><?= e($p['name']) ?></h3>
-                <p class="text-muted small mb-1"><?= e($p['category']) ?></p>
-                <p class="price"><?= format_price($p['price']) ?></p>
-                <?= stock_badge($p['stock']) ?>
-              </a>
+            <div class="col d-flex flex-column">
+              <div class="flex-grow-1"><?= product_card($p, true) ?></div>
               <!-- Add to cart (US-R04, Ramazan) -->
               <div class="mt-2"><?= add_to_cart_form($p) ?></div>
             </div>

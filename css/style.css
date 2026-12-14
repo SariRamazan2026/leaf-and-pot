@@ -210,5 +210,33 @@ a:hover { color: var(--base); }
 .category-card:hover { background: var(--shades-767); color: var(--base); }
 .category-card.active { background: var(--base); color: #fff; border-color: var(--base); }
 
-.site-footer { background: var(--tints-1000); color: var(--tints-170); padding: 18px 0; font-size: .9rem; }
-.site-footer a { color: #fff; }
+.site-footer { background: var(--tints-1000); color: var(--tints-170); padding: 40px 0 0; font-size: .95rem; }
+.site-footer a { color: #fff; text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+.footer-brand { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 700; color: #fff; }
+.footer-title { font-family: var(--font-body); font-size: 1rem; font-weight: 600; color: #fff; margin-bottom: 12px; }
+.footer-links { list-style: none; padding: 0; margin: 0; }
+.footer-links li { margin-bottom: 8px; }
+.footer-bottom { border-top: 1px solid rgba(255, 255, 255, .2); margin-top: 24px; padding: 16px 0; }
+.payment-labels span { display: inline-block; border: 1px solid var(--tints-330); border-radius: 4px;
+                       padding: 2px 8px; margin: 2px 4px 2px 0; font-size: .8rem; color: #fff; }
+
+/* Heart + cart icons in the navbar (always visible, also on mobile) */
+.nav-icon { position: relative; color: #fff; font-size: 1.4rem; padding: 6px 10px; text-decoration: none; line-height: 1; }
+.nav-icon:hover, .nav-icon.active { color: var(--shades-767); }
+.nav-badge { position: absolute; top: 0; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+             background: #fff; color: var(--base); font-size: .7rem; font-weight: 700; line-height: 18px; text-align: center; }
+
+/* Space between the heart and the cart in the navbar */
+.nav-icons { gap: 14px; }
+
+/* Heart button on every product card */
+.product-card-wrap { position: relative; height: 100%; }
+.wish-btn { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; border: 0; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 1.3rem; line-height: 1;
+            background: rgba(255, 255, 255, .92); color: var(--base); box-shadow: var(--shadow); cursor: pointer; }
+.wish-btn:hover { background: #fff; color: #b3261e; }
+.wish-btn.is-liked { color: #b3261e; }
+
+/* Payment logos in the footer (Visa, Mastercard, PayPal) */
+.payment-icons i { font-size: 2.2rem; color: #fff; margin-left: 10px; vertical-align: middle; }
