@@ -2,6 +2,7 @@
 require_once __DIR__ . '/components/functions.php';
 require_once __DIR__ . '/components/db-connect.php';
 require_once __DIR__ . '/components/badges.php';
+require_once __DIR__ . '/components/add-to-cart.php';
 
 // 1. Load the product (hidden products count as "not found")
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -73,17 +74,8 @@ require_once __DIR__ . '/components/navbar.php';
 
       <?php else: ?>
 
-        <!-- Max quantity = stock. cart.php (core logic) must read: action, product_id, quantity -->
-        <form class="d-flex flex-wrap align-items-end gap-2" method="post" action="<?= BASE_URL ?>cart.php">
-          <input type="hidden" name="action" value="add">
-          <input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
-          <div>
-            <label class="form-label" for="quantity">Quantity</label>
-            <input class="form-control" type="number" id="quantity" name="quantity"
-                   value="1" min="1" max="<?= (int)$product['stock'] ?>" style="width:100px" required>
-          </div>
-          <button class="btn btn-primary" type="submit">Add to cart</button>
-        </form>
+        <!-- Quantity field + button, max = stock. Sends to cart-add.php (Ramazan, US-R04) -->
+        <?= add_to_cart_form($product, true) ?>
 
       <?php endif; ?>
     </div>

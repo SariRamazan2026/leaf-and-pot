@@ -2,6 +2,7 @@
 require_once __DIR__ . '/components/functions.php';
 require_once __DIR__ . '/components/db-connect.php';
 require_once __DIR__ . '/components/badges.php';
+require_once __DIR__ . '/components/add-to-cart.php';
 
 // 1. Read the filter values from the URL (shop.php?category=3&q=mint&sort=price_asc)
 $category_id = isset($_GET['category']) ? (int)$_GET['category'] : 0;
@@ -10,7 +11,7 @@ $sort        = $_GET['sort'] ?? 'default';
 
 // Only these sort options are allowed (safe for SQL)
 $sort_options = [
-    'default'    => ['label' => 'Sort by price',      'sql' => 'p.id ASC'],
+    'default'    => ['label' => 'Sort: default',      'sql' => 'p.id ASC'],
     'price_asc'  => ['label' => 'Price: low to high', 'sql' => 'p.price ASC'],
     'price_desc' => ['label' => 'Price: high to low', 'sql' => 'p.price DESC'],
 ];
@@ -124,8 +125,10 @@ require_once __DIR__ . '/components/navbar.php';
       <?php else: ?>
         <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
           <?php foreach ($products as $p): ?>
-            <div class="col">
-              <?= product_card($p, true) ?>
+            <div class="col d-flex flex-column">
+              <div class="flex-grow-1"><?= product_card($p, true) ?></div>
+              <!-- Add to cart (US-R04, Ramazan) -->
+              <div class="mt-2"><?= add_to_cart_form($p) ?></div>
             </div>
           <?php endforeach; ?>
         </div>

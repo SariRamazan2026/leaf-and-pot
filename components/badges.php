@@ -66,7 +66,7 @@ function product_card($p, $show_details = false) {
         <h3 class="product-card-title"><?= e($p['name']) ?></h3>
         <?php if ($show_details): ?>
           <p class="text-muted small mb-1"><?= e($p['category']) ?></p>
-          <p class="small mb-2"><?= e(mb_strimwidth($p['description'], 0, 90, '...')) ?></p>
+          <p class="small mb-2"><?= e(mb_strimwidth((string)($p['description'] ?? ''), 0, 90, '...')) ?></p>
         <?php endif; ?>
         <p class="price"><?= format_price($p['price']) ?></p>
         <?= stock_badge($p['stock']) ?>

@@ -5,9 +5,9 @@ require_once __DIR__ . '/components/auth.php';
 require_once __DIR__ . '/components/badges.php';
 require_login();   // only for logged-in users
 
-// Only MY orders, newest on top. "SELECT *" + pick() finds the real column names.
+// Only MY orders, newest on top.
 $user_id = (int)$_SESSION['user_id'];
-$stmt = mysqli_prepare($connect, "SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC");
+$stmt = mysqli_prepare($connect, "SELECT id, total, status, order_date FROM orders WHERE user_id = ? ORDER BY order_date DESC, id DESC");
 mysqli_stmt_bind_param($stmt, "i", $user_id);
 mysqli_stmt_execute($stmt);
 $orders = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
@@ -38,16 +38,12 @@ require_once __DIR__ . '/components/navbar.php';
           </tr>
         </thead>
         <tbody>
-          <?php foreach ($orders as $o):
-              $total  = pick($o, ['total_price', 'total', 'total_amount', 'grand_total', 'order_total', 'amount'], 0);
-              $date   = pick($o, ['created_at', 'order_date', 'ordered_at', 'date', 'created']);
-              $status = pick($o, ['status', 'order_status'], 'pending');
-          ?>
+          <?php foreach ($orders as $o): ?>
             <tr>
               <td>#<?= (int)$o['id'] ?></td>
-              <td><?= $date ? e(date('d.m.Y', strtotime($date))) : '-' ?></td>
-              <td><?= format_price($total) ?></td>
-              <td><?= status_badge($status) ?></td>
+              <td><?= e(date('d.m.Y', strtotime($o['order_date']))) ?></td>
+              <td><?= format_price($o['total']) ?></td>
+              <td><?= status_badge($o['status']) ?></td>
               <td class="text-end">
                 <a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>order-details.php?id=<?= (int)$o['id'] ?>">Details</a>
               </td>
