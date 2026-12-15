@@ -1,12 +1,14 @@
 <?php
 // =========================================================
 // Admin - Order details (US-A09) + change the status (US-A10)
+//         + cancel the order (US-A11)
 // Opened with admin/order-detail.php?id=12 (from the "View" button).
 // Shows the shipping name + address, the e-mail of the user,
 // the current status and all items of the order.
 // Prices come from order_items.unit_price = the price at the time
 // of the order, NOT the current price of the product.
 // The form "Update Status" sends the new status to admin/order-status.php.
+// The button "Cancel order" sends the order id to admin/order-cancel.php.
 // =========================================================
 
 // 1. Only admins may see this page.
@@ -146,6 +148,28 @@ require_once __DIR__ . '/components/admin-header.php';
                                     <button type="submit" class="btn btn-admin text-nowrap">Update Status</button>
                                 </div>
                             </form>
+
+                            <!-- Cancel the order (US-A11): a POST form to order-cancel.php.
+                                 Not sent yet (pending / processing) → normal cancel.
+                                 Already sent (shipped / delivered) → cancel because of a return.
+                                 confirm() asks first: "Cancel" in the dialog = nothing is sent. -->
+                            <?php if ($order['status'] === 'shipped' || $order['status'] === 'delivered'): ?>
+                                <form method="post" action="<?= BASE_URL ?>admin/order-cancel.php" class="mt-3"
+                                      onsubmit="return confirm('Cancel this order because it was returned? The items go back to stock.');">
+                                    <input type="hidden" name="id" value="<?= $order['id'] ?>">
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="bi bi-arrow-return-left"></i> Cancel order (return)
+                                    </button>
+                                </form>
+                            <?php else: ?>
+                                <form method="post" action="<?= BASE_URL ?>admin/order-cancel.php" class="mt-3"
+                                      onsubmit="return confirm('Cancel this order? The items go back to stock.');">
+                                    <input type="hidden" name="id" value="<?= $order['id'] ?>">
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="bi bi-x-circle"></i> Cancel order
+                                    </button>
+                                </form>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </div>
                 </div>
