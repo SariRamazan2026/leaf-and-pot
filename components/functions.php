@@ -155,3 +155,17 @@ function wishlist_count($connect)
 {
     return count(wishlist_ids($connect));
 }
+
+// The customer's OWN order number: their 1st order is #1, their 2nd is #2 …
+// orders.id counts the orders of the whole shop – that number is only shown to admins.
+// (We never delete orders, cancelled ones stay, so this number never changes.)
+function customer_order_no($connect, $order)
+{
+    $stmt = mysqli_prepare($connect, "SELECT COUNT(*) AS order_no FROM orders WHERE user_id = ? AND id <= ?");
+    $user_id  = (int) $order['user_id'];
+    $order_id = (int) $order['id'];
+    mysqli_stmt_bind_param($stmt, "ii", $user_id, $order_id);
+    mysqli_stmt_execute($stmt);
+    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    return (int) $row['order_no'];
+}

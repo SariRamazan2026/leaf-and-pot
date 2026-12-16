@@ -39,7 +39,9 @@ if ($order) {
     http_response_code(404);
 }
 
-$page_title = $order ? "Order #" . (int) $order['id'] : "Order not found";
+// My own order number (#1, #2 …), not the shop-wide id
+$order_no   = $order ? customer_order_no($connect, $order) : 0;
+$page_title = $order ? "Order #" . $order_no : "Order not found";
 require_once __DIR__ . '/components/header.php';
 require_once __DIR__ . '/components/navbar.php';
 ?>
@@ -55,7 +57,7 @@ require_once __DIR__ . '/components/navbar.php';
 
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
             <div>
-                <h1 class="h3 mb-1">Order #<?= (int) $order['id'] ?></h1>
+                <h1 class="h3 mb-1">Order #<?= $order_no ?></h1>
                 <p class="text-muted mb-0">Ordered on <?= e(date('d.m.Y \a\t H:i', strtotime($order['order_date']))) ?></p>
             </div>
             <div class="fs-5"><?= status_badge($order['status']) ?></div>
