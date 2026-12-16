@@ -35,6 +35,11 @@ if ($order) {
     mysqli_stmt_bind_param($stmt, "i", $order_id);
     mysqli_stmt_execute($stmt);
     $items = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
+    // The email address the payment details go to
+    $stmt = mysqli_prepare($connect, "SELECT email FROM users WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, "i", $user_id);
+    mysqli_stmt_execute($stmt);
+    $email = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt))['email'] ?? '';
 } else {
     http_response_code(404);
 }
@@ -67,6 +72,17 @@ require_once __DIR__ . '/components/navbar.php';
                                 · <?= e(date('d.m.Y H:i', strtotime($order['order_date']))) ?>
                             </p>
                             <p class="mb-0">Status: <?= status_badge($order['status']) ?></p>
+                        </div>
+
+                        <!-- How to pay: we don't take payments on the website (no online payment yet) -->
+                        <div class="alert alert-info d-flex gap-3 align-items-start mb-4" role="status">
+                            <i class="bi bi-envelope-paper fs-3" aria-hidden="true"></i>
+                            <div>
+                                <strong>How to pay</strong><br>
+                                We will send the payment details (bank transfer) to
+                                <strong><?= e($email) ?></strong> within 24 hours.<br>
+                                Your plants are shipped as soon as the payment has arrived.
+                            </div>
                         </div>
 
                         <div class="table-responsive">
