@@ -15,6 +15,7 @@ USE leaf_and_pot;
 -- Order matters: tables with foreign keys are dropped first.
 DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS wishlist_items;
 DROP TABLE IF EXISTS cart_items;
 DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS categories;
@@ -98,6 +99,29 @@ CREATE TABLE cart_items (
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+
+-- ---------------------------------------------------------
+-- wishlist_items  (heart on a plant = one row, per user)
+-- ---------------------------------------------------------
+CREATE TABLE wishlist_items (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT NOT NULL,
+  product_id  INT NOT NULL,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  -- a plant can be on a user's wishlist only once
+  CONSTRAINT uq_wishlist_user_product UNIQUE (user_id, product_id),
+
+  -- user deleted → their wishlist goes too
+  CONSTRAINT fk_wishlist_user
+    FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE,
+
+  -- product deleted → it disappears from every wishlist
+  CONSTRAINT fk_wishlist_product
+    FOREIGN KEY (product_id) REFERENCES products(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------
 -- orders

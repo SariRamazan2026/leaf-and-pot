@@ -53,10 +53,15 @@ function status_badge($status) {
 // One product card with a heart button (used on Home, Shop and Wishlist).
 // $show_details = true also shows the category and a short description.
 function product_card($p, $show_details = false) {
+    global $connect;   // the database connection from db-connect.php
     $id = (int)$p['id'];
+
+    // Heart only for logged-in customers; filled if the plant is on MY wishlist
+    $show_heart = is_logged_in() && !is_admin();
+    $liked = $show_heart && in_array($id, wishlist_ids($connect), true);
     ob_start();
     ?>
-    <div class="product-card-wrap">
+    <div class="product-card-wrap" id="product-<?= $id ?>">
       <a class="product-card" href="<?= BASE_URL ?>product.php?id=<?= $id ?>">
         <?php if (!empty($p['image'])): ?>
           <img class="product-card-img" src="<?= e(product_image_url($p['image'])) ?>" alt="<?= e($p['name']) ?>">
@@ -71,9 +76,17 @@ function product_card($p, $show_details = false) {
         <p class="price"><?= format_price($p['price']) ?></p>
         <?= stock_badge($p['stock']) ?>
       </a>
-      <!-- Heart: js/wishlist.js turns it on and off -->
-      <button type="button" class="wish-btn" data-id="<?= $id ?>" aria-pressed="false"
-              aria-label="Add <?= e($p['name']) ?> to wishlist"><i class="bi bi-heart"></i></button>
+      <?php if ($show_heart): ?>
+        <!-- Heart: saves the plant in MY account (wishlist-toggle.php), then back to this card -->
+        <form method="post" action="<?= BASE_URL ?>wishlist-toggle.php">
+          <input type="hidden" name="product_id" value="<?= $id ?>">
+          <input type="hidden" name="back" value="<?= e($_SERVER['REQUEST_URI'] ?? '') ?>#product-<?= $id ?>">
+          <button type="submit" class="wish-btn<?= $liked ? ' is-liked' : '' ?>" aria-pressed="<?= $liked ? 'true' : 'false' ?>"
+                  aria-label="<?= $liked ? 'Remove ' . e($p['name']) . ' from' : 'Add ' . e($p['name']) . ' to' ?> wishlist">
+            <i class="bi <?= $liked ? 'bi-heart-fill' : 'bi-heart' ?>"></i>
+          </button>
+        </form>
+      <?php endif; ?>
     </div>
     <?php
     return ob_get_clean();
