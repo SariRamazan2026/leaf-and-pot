@@ -63,42 +63,47 @@ INSERT INTO categories (id, name) VALUES
 -- is_active:   1 = visible in the shop, 0 = hidden by the admin.
 --              We never delete products, we only hide them.
 -- created_at:  we leave it out, the database fills in the current time.
+-- care_level, water_level, sun_level: the plant care scale on the product page (1 to 5)
+--   care_level:  1 = for experts … 5 = very easy
+--   water_level: 1 = very little … 5 = a lot
+--   sun_level:   1 = shade … 5 = full sun
+--   Only plants have it. Pots and tools leave the 3 columns out → NULL → no scale shown.
 
 -- Indoor plants (category 1)
-INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active) VALUES
+INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active, care_level, water_level, sun_level) VALUES
 (1, 'Monstera',
  'Large plant with big, split leaves. Likes bright, indirect light; water when the top few cm of soil are dry.',
- 29.90, 2, 'monstera.jpg', 1, 1),
+ 29.90, 2, 'monstera.jpg', 1, 1, 4, 3, 3),
 (1, 'Snake Plant',
  'Tall, upright leaves and very easy to keep. Grows in low to bright light; water only every 2-3 weeks.',
- 19.90, 12, 'snake-plant.jpg', 0, 1),
+ 19.90, 12, 'snake-plant.jpg', 0, 1, 5, 1, 2),
 (1, 'Pothos',
  'Fast-growing plant with heart-shaped leaves, great for shelves. Likes low to bright indirect light; water when the top soil is dry.',
- 14.90, 15, 'pothos.jpg', 0, 1);
+ 14.90, 15, 'pothos.jpg', 0, 1, 5, 3, 2);
 
 -- Succulents & cacti (category 2)
-INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active) VALUES
+INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active, care_level, water_level, sun_level) VALUES
 (2, 'Echeveria',
  'Small succulent shaped like a rose. Needs lots of bright light; water only when the soil is completely dry.',
- 6.50, 20, 'echeveria.jpg', 0, 1),
+ 6.50, 20, 'echeveria.jpg', 0, 1, 4, 1, 5),
 (2, 'Aloe vera',
  'Succulent with thick, spiky leaves. Likes a bright, sunny spot; water every 2-3 weeks.',
- 9.90, 4, 'aloe-vera.jpg', 1, 1),
+ 9.90, 4, 'aloe-vera.jpg', 1, 1, 5, 1, 5),
 (2, 'Bunny ear cactus',
  'Cute cactus with round pads that look like bunny ears. Needs full sun; water very little, mostly in summer.',
- 7.90, 0, 'bunny-ear-cactus.jpg', 0, 1);
+ 7.90, 0, 'bunny-ear-cactus.jpg', 0, 1, 4, 1, 5);
 
 -- Herbs (category 3)
-INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active) VALUES
+INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active, care_level, water_level, sun_level) VALUES
 (3, 'Basil',
  'Fresh kitchen herb with soft, sweet leaves. Needs a warm, sunny spot; keep the soil slightly moist.',
- 3.90, 25, 'basil.jpg', 1, 1),
+ 3.90, 25, 'basil.jpg', 1, 1, 2, 4, 5),
 (3, 'Rosemary',
  'Fragrant herb with needle-like leaves. Loves full sun; let the soil dry a little between waterings.',
- 4.50, 3, 'rosemary.jpg', 0, 1),
+ 4.50, 3, 'rosemary.jpg', 0, 1, 3, 2, 5),
 (3, 'Mint',
  'Fresh herb for tea and drinks. Likes bright light or half shade; keep the soil moist.',
- 3.40, 18, 'mint.jpg', 0, 1);
+ 3.40, 18, 'mint.jpg', 0, 1, 4, 5, 3);
 
 -- Pots & planters (category 4)
 -- The photos show the pots with plants or flowers inside,
@@ -134,40 +139,40 @@ INSERT INTO products (category_id, name, description, price, stock, image, is_fe
 -- so the first products keep their ids 1 to 15.
 
 -- Indoor plants (category 1)
-INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active) VALUES
+INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active, care_level, water_level, sun_level) VALUES
 (1, 'Strelitzia',
  'Bird of paradise with big leaves and orange-blue flowers. Needs bright light with some sun; water when the top few cm of soil are dry.',
- 24.90, 9, 'strelitzia.jpg', 0, 1),
+ 24.90, 9, 'strelitzia.jpg', 0, 1, 3, 3, 4),
 (1, 'Peace lily',
  'Plant with dark green leaves and white flowers. Likes low to medium indirect light; keep the soil slightly moist.',
- 17.90, 3, 'peace-lily.jpg', 1, 1),
+ 17.90, 3, 'peace-lily.jpg', 1, 1, 4, 4, 2),
 (1, 'Rubber plant',
  'Tall plant with big, shiny leaves. Likes bright, indirect light; water when the top few cm of soil are dry.',
- 22.90, 6, 'rubber-plant.jpg', 0, 1);
+ 22.90, 6, 'rubber-plant.jpg', 0, 1, 4, 3, 3);
 
 -- Succulents & cacti (category 2)
-INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active) VALUES
+INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active, care_level, water_level, sun_level) VALUES
 (2, 'Jade plant',
  'Succulent with thick, round leaves like little coins. Needs lots of bright light; water only when the soil is completely dry.',
- 8.90, 14, 'jade-plant.jpg', 0, 1),
+ 8.90, 14, 'jade-plant.jpg', 0, 1, 5, 1, 4),
 (2, 'Haworthia',
  'Small succulent with white stripes on its pointed leaves. Likes bright, indirect light; water every 2-3 weeks.',
- 5.90, 0, 'haworthia.jpg', 0, 1),
+ 5.90, 0, 'haworthia.jpg', 0, 1, 5, 1, 3),
 (2, 'Golden barrel cactus',
  'Round cactus with golden spines. Needs full sun; water very little, mostly in summer.',
- 11.90, 5, 'golden-barrel-cactus.jpg', 0, 1);
+ 11.90, 5, 'golden-barrel-cactus.jpg', 0, 1, 5, 1, 5);
 
 -- Herbs (category 3)
-INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active) VALUES
+INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active, care_level, water_level, sun_level) VALUES
 (3, 'Thyme',
  'Small herb with tiny, fragrant leaves for cooking. Loves full sun; let the soil dry a little between waterings.',
- 3.90, 20, 'thyme.jpg', 0, 1),
+ 3.90, 20, 'thyme.jpg', 0, 1, 4, 2, 5),
 (3, 'Parsley',
  'Fresh kitchen herb with green, curly leaves. Likes a bright spot; keep the soil slightly moist.',
- 3.40, 2, 'parsley.jpg', 0, 1),
+ 3.40, 2, 'parsley.jpg', 0, 1, 3, 4, 4),
 (3, 'Lavender',
  'Herb with purple flowers and a calming smell. Needs full sun; let the soil dry between waterings.',
- 5.90, 11, 'lavender.jpg', 1, 1);
+ 5.90, 11, 'lavender.jpg', 1, 1, 3, 2, 5);
 
 -- Pots & planters (category 4)
 INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active) VALUES

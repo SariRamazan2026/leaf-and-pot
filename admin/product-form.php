@@ -22,6 +22,7 @@ require_admin();
 
 // Our upload function upload_image() (US-A05)
 require_once __DIR__ . '/../components/upload.php';
+require_once __DIR__ . '/../components/care-scale.php';
 
 // $errors is a list of error messages, one for each field.
 // Example: $errors['price'] = 'Price must be greater than 0.';
@@ -37,6 +38,8 @@ $price_value = '';
 $stock_value = '';
 $category_value = 0;
 $featured_value = 0;
+// Plant care 1–5 as text ('' = not a plant), keys = the columns in the products table
+$care_values = ['care_level' => '', 'water_level' => '', 'sun_level' => ''];
 
 // $product_id is the id of the product we edit (0 = we add a new one).
 // $current_image is the image file the product has now (only when editing).
@@ -92,6 +95,9 @@ if (isset($_GET['id']) || isset($_POST['id'])) {
         $stock_value = $product['stock'];
         $category_value = (int) $product['category_id'];
         $featured_value = (int) $product['is_featured'];
+        foreach ($care_values as $field => $value) {
+            $care_values[$field] = $product[$field] === null ? '' : (string) $product[$field];
+        }
     }
 }
 
@@ -186,6 +192,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // isset() = ticked → 1, not ticked → 0
     $featured_value = isset($_POST['is_featured']) ? 1 : 0;
 
+    // --- Plant care 1–5 (optional: pots and tools stay empty = "not a plant") ---
+    // Only '', 1, 2, 3, 4 or 5 is accepted – a faked value like 9 is rejected.
+    foreach ($care_values as $field => $value) {
+        $care_values[$field] = trim($_POST[$field] ?? '');
+        if ($care_values[$field] !== '' && !in_array($care_values[$field], ['1', '2', '3', '4', '5'], true)) {
+            $errors[$field] = 'Please choose a value from 1 to 5.';
+        }
+    }
+
     // --- Image (US-A05) ---
     // Without a new image:
     //   - a new product gets the default picture
@@ -226,30 +241,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Turn the checked texts into numbers for the database
         $price = (float) $price_value;
         $stock = (int) $stock_value;
+        // '' → NULL in the database (not a plant), otherwise the number 1–5
+        $care  = $care_values['care_level']  === '' ? null : (int) $care_values['care_level'];
+        $water = $care_values['water_level'] === '' ? null : (int) $care_values['water_level'];
+        $sun   = $care_values['sun_level']   === '' ? null : (int) $care_values['sun_level'];
 
         if ($product_id > 0) {
             // Edit (US-A03): change this one product.
             // We only change the table "products". The table "order_items"
             // has its own unit_price for every old order, so old orders
             // keep the price they had when they were ordered.
-            // "issdisii" = 8 values: the 7 from below + the id at the end
+            // "issdisiiiii" = 11 values: the 10 from below + the id at the end
             $stmt = mysqli_prepare($connect,
                 "UPDATE products
-                 SET category_id = ?, name = ?, description = ?, price = ?, stock = ?, image = ?, is_featured = ?
+                 SET category_id = ?, name = ?, description = ?, price = ?, stock = ?, image = ?, is_featured = ?,
+                     care_level = ?, water_level = ?, sun_level = ?
                  WHERE id = ?");
-            mysqli_stmt_bind_param($stmt, "issdisii",
-                $category_value, $name_value, $description_value, $price, $stock, $image, $featured_value, $product_id);
+            mysqli_stmt_bind_param($stmt, "issdisiiiii",
+                $category_value, $name_value, $description_value, $price, $stock, $image, $featured_value,
+                $care, $water, $sun, $product_id);
             $success_message = 'Product updated.';
         } else {
             // New product (US-A02).
             // is_active is not in the list: the database sets it to 1 (visible in the shop).
-            // "issdisi" = the types of the 7 values in the same order:
+            // "issdisiiii" = the types of the 10 values in the same order:
             // i = integer (whole number), s = string (text), d = double (number with a dot)
+            // (a PHP null in $care / $water / $sun is saved as NULL)
             $stmt = mysqli_prepare($connect,
-                "INSERT INTO products (category_id, name, description, price, stock, image, is_featured)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)");
-            mysqli_stmt_bind_param($stmt, "issdisi",
-                $category_value, $name_value, $description_value, $price, $stock, $image, $featured_value);
+                "INSERT INTO products (category_id, name, description, price, stock, image, is_featured,
+                                       care_level, water_level, sun_level)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            mysqli_stmt_bind_param($stmt, "issdisiiii",
+                $category_value, $name_value, $description_value, $price, $stock, $image, $featured_value,
+                $care, $water, $sun);
             $success_message = 'Product created.';
         }
 
@@ -381,6 +405,30 @@ require_once __DIR__ . '/components/admin-header.php';
                     <div class="invalid-feedback"><?= e($errors['category_id']) ?></div>
                 <?php endif; ?>
             </div>
+
+            <!-- Plant care 1–5: shown on the product page. Pots and tools: leave "not a plant". -->
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6 mb-1">Plant care <span class="text-muted small">(only for plants)</span></legend>
+                <div class="row g-2">
+                    <?php foreach (CARE_SCALES as $field => $scale): ?>
+                        <div class="col-sm-4">
+                            <label for="<?= $field ?>" class="form-label small mb-1"><?= e($scale['label']) ?></label>
+                            <select id="<?= $field ?>" name="<?= $field ?>"
+                                    class="form-select <?= isset($errors[$field]) ? 'is-invalid' : '' ?>">
+                                <option value="">– not a plant –</option>
+                                <?php foreach ($scale['words'] as $level => $word): ?>
+                                    <option value="<?= $level ?>" <?= $care_values[$field] === (string) $level ? 'selected' : '' ?>>
+                                        <?= $level ?> · <?= e($word) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <?php if (isset($errors[$field])): ?>
+                                <div class="invalid-feedback"><?= e($errors[$field]) ?></div>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </fieldset>
 
             <!-- Image (US-A05): optional, so no "required".
                  accept=... only shows these files in the file window,

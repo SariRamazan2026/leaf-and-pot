@@ -62,10 +62,17 @@ CREATE TABLE products (
   image        VARCHAR(255) NULL,
   is_featured  TINYINT(1) NOT NULL DEFAULT 0,
   is_active    TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'soft delete: 0 = hidden from the shop',
+  -- plant care scale 1–5 (only plants have it, pots and tools stay NULL)
+  care_level   TINYINT NULL COMMENT '1 = for experts … 5 = very easy',
+  water_level  TINYINT NULL COMMENT '1 = very little … 5 = a lot',
+  sun_level    TINYINT NULL COMMENT '1 = shade … 5 = full sun',
   created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   CONSTRAINT chk_products_price CHECK (price >= 0),
   CONSTRAINT chk_products_stock CHECK (stock >= 0),
+  CONSTRAINT chk_products_care  CHECK (care_level  BETWEEN 1 AND 5),
+  CONSTRAINT chk_products_water CHECK (water_level BETWEEN 1 AND 5),
+  CONSTRAINT chk_products_sun   CHECK (sun_level   BETWEEN 1 AND 5),
 
   -- a category that still has products can't be deleted
   CONSTRAINT fk_products_category
