@@ -5,6 +5,7 @@
 // =========================================================
 require_once __DIR__ . '/components/functions.php';
 require_once __DIR__ . '/components/db-connect.php';
+require_once __DIR__ . '/components/validation.php';
 
 // Already logged in? Then there is nothing to register.
 if (is_logged_in()) {
@@ -30,12 +31,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['first_name'] = 'Please enter your first name.';
     } elseif (mb_strlen($first_name) > 50) {
         $errors['first_name'] = 'The first name can have at most 50 characters.';
+    } elseif (!valid_name($first_name)) {
+        $errors['first_name'] = MSG_NAME;
     }
 
     if ($last_name === '') {
         $errors['last_name'] = 'Please enter your last name.';
     } elseif (mb_strlen($last_name) > 50) {
         $errors['last_name'] = 'The last name can have at most 50 characters.';
+    } elseif (!valid_name($last_name)) {
+        $errors['last_name'] = MSG_NAME;
     }
 
     if ($email === '') {
@@ -129,7 +134,8 @@ require_once __DIR__ . '/components/navbar.php';
                                 <label for="first_name" class="form-label">First name</label>
                                 <input type="text" id="first_name" name="first_name"
                                        class="form-control <?= invalid_class('first_name', $errors) ?>"
-                                       value="<?= e($values['first_name']) ?>" maxlength="50" required autocomplete="given-name">
+                                       value="<?= e($values['first_name']) ?>" maxlength="50" required autocomplete="given-name"
+                                       pattern="<?= e(PATTERN_NAME) ?>" title="<?= e(MSG_NAME) ?>">
                                 <?= error_text('first_name', $errors) ?>
                             </div>
 
@@ -137,7 +143,8 @@ require_once __DIR__ . '/components/navbar.php';
                                 <label for="last_name" class="form-label">Last name</label>
                                 <input type="text" id="last_name" name="last_name"
                                        class="form-control <?= invalid_class('last_name', $errors) ?>"
-                                       value="<?= e($values['last_name']) ?>" maxlength="50" required autocomplete="family-name">
+                                       value="<?= e($values['last_name']) ?>" maxlength="50" required autocomplete="family-name"
+                                       pattern="<?= e(PATTERN_NAME) ?>" title="<?= e(MSG_NAME) ?>">
                                 <?= error_text('last_name', $errors) ?>
                             </div>
 

@@ -8,6 +8,7 @@ require_once __DIR__ . '/components/functions.php';
 require_once __DIR__ . '/components/db-connect.php';
 require_once __DIR__ . '/components/auth.php';
 require_once __DIR__ . '/components/cart-helpers.php';
+require_once __DIR__ . '/components/validation.php';
 require_login();
 
 $user_id = (int) $_SESSION['user_id'];
@@ -66,9 +67,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // ZIP: 3–10 letters, numbers, spaces or dashes (e.g. 1010, 80331, SW1A 1AA)
-    if (!isset($errors['shipping_zip']) && !preg_match('/^[A-Za-z0-9 \-]{3,10}$/', $values['shipping_zip'])) {
-        $errors['shipping_zip'] = 'Please enter a valid ZIP code.';
+    // Letters and numbers in the right fields (rules in components/validation.php)
+    if (!isset($errors['shipping_name']) && !valid_name($values['shipping_name'])) {
+        $errors['shipping_name'] = MSG_NAME;
+    }
+    if (!isset($errors['shipping_address']) && !valid_street($values['shipping_address'])) {
+        $errors['shipping_address'] = MSG_STREET;
+    }
+    if (!isset($errors['shipping_city']) && !valid_city($values['shipping_city'])) {
+        $errors['shipping_city'] = MSG_CITY;
+    }
+    if (!isset($errors['shipping_zip']) && !valid_zip($values['shipping_zip'])) {
+        $errors['shipping_zip'] = MSG_ZIP;
     }
 
     // 4. All good → remember the details and go to the summary
@@ -107,7 +117,8 @@ require_once __DIR__ . '/components/navbar.php';
                             <label for="shipping_name" class="form-label">Full name</label>
                             <input type="text" id="shipping_name" name="shipping_name"
                                    class="form-control <?= invalid_class('shipping_name', $errors) ?>"
-                                   value="<?= e($values['shipping_name']) ?>" maxlength="101" required autocomplete="name">
+                                   value="<?= e($values['shipping_name']) ?>" maxlength="101" required autocomplete="name"
+                                   pattern="<?= e(PATTERN_NAME) ?>" title="<?= e(MSG_NAME) ?>">
                             <?= error_text('shipping_name', $errors) ?>
                         </div>
 
@@ -115,7 +126,8 @@ require_once __DIR__ . '/components/navbar.php';
                             <label for="shipping_address" class="form-label">Street and house number</label>
                             <input type="text" id="shipping_address" name="shipping_address"
                                    class="form-control <?= invalid_class('shipping_address', $errors) ?>"
-                                   value="<?= e($values['shipping_address']) ?>" maxlength="255" required autocomplete="street-address">
+                                   value="<?= e($values['shipping_address']) ?>" maxlength="255" required autocomplete="street-address"
+                                   pattern="<?= e(PATTERN_STREET) ?>" title="<?= e(MSG_STREET) ?>">
                             <?= error_text('shipping_address', $errors) ?>
                         </div>
 
@@ -124,15 +136,16 @@ require_once __DIR__ . '/components/navbar.php';
                                 <label for="shipping_zip" class="form-label">ZIP code</label>
                                 <input type="text" id="shipping_zip" name="shipping_zip"
                                        class="form-control <?= invalid_class('shipping_zip', $errors) ?>"
-                                       value="<?= e($values['shipping_zip']) ?>" maxlength="10" required
-                                       pattern="[A-Za-z0-9 \-]{3,10}" title="3–10 letters or numbers" autocomplete="postal-code">
+                                       value="<?= e($values['shipping_zip']) ?>" maxlength="5" inputmode="numeric" required
+                                       pattern="<?= e(PATTERN_ZIP) ?>" title="<?= e(MSG_ZIP) ?>" autocomplete="postal-code">
                                 <?= error_text('shipping_zip', $errors) ?>
                             </div>
                             <div class="col-sm-8">
                                 <label for="shipping_city" class="form-label">City</label>
                                 <input type="text" id="shipping_city" name="shipping_city"
                                        class="form-control <?= invalid_class('shipping_city', $errors) ?>"
-                                       value="<?= e($values['shipping_city']) ?>" maxlength="100" required autocomplete="address-level2">
+                                       value="<?= e($values['shipping_city']) ?>" maxlength="100" required autocomplete="address-level2"
+                                       pattern="<?= e(PATTERN_CITY) ?>" title="<?= e(MSG_CITY) ?>">
                                 <?= error_text('shipping_city', $errors) ?>
                             </div>
                         </div>
