@@ -36,6 +36,8 @@ $name_value = '';
 $description_value = '';
 $price_value = '';
 $stock_value = '';
+// F1: the stock the form showed when it was opened (only when editing), see step 5
+$stock_loaded = '';
 $category_value = 0;
 $featured_value = 0;
 // Plant care 1–5 as text ('' = not a plant), keys = the columns in the products table
@@ -93,6 +95,7 @@ if (isset($_GET['id']) || isset($_POST['id'])) {
         $description_value = $product['description'];
         $price_value = $product['price'];
         $stock_value = $product['stock'];
+        $stock_loaded = $product['stock'];
         $category_value = (int) $product['category_id'];
         $featured_value = (int) $product['is_featured'];
         foreach ($care_values as $field => $value) {
@@ -161,6 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // --- Stock ---
     $stock_value = trim($_POST['stock'] ?? '');
+    $stock_loaded = trim($_POST['stock_loaded'] ?? '');   // F1: hidden field, see the HTML
 
     if ($stock_value === '') {
         $errors['stock'] = 'Please enter the stock.';
@@ -241,6 +245,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Turn the checked texts into numbers for the database
         $price = (float) $price_value;
         $stock = (int) $stock_value;
+
+        // F1 (test report): customers may have bought something while this form was open.
+        // Example: form opened with stock 15, a customer buys 5 (stock is now 10 in the database).
+        // If we saved "15" again, the 5 sold plants would be back in stock.
+        // So when editing we only save the CHANGE the admin typed (15 → 15 = +0, 15 → 20 = +5)
+        // and add it to the stock that is in the database NOW.
+        if ($product_id > 0) {
+            $stock_in_db  = (int) $product['stock'];          // read at the top of this page
+            $stock_change = ctype_digit($stock_loaded)
+                ? $stock - (int) $stock_loaded                // what the admin changed in the form
+                : $stock - $stock_in_db;                      // no hidden field → same as before
+            $stock_after  = max(0, $stock_in_db + $stock_change);
+        }
         // '' → NULL in the database (not a plant), otherwise the number 1–5
         $care  = $care_values['care_level']  === '' ? null : (int) $care_values['care_level'];
         $water = $care_values['water_level'] === '' ? null : (int) $care_values['water_level'];
@@ -254,13 +271,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // "issdisiiiii" = 11 values: the 10 from below + the id at the end
             $stmt = mysqli_prepare($connect,
                 "UPDATE products
-                 SET category_id = ?, name = ?, description = ?, price = ?, stock = ?, image = ?, is_featured = ?,
+                 SET category_id = ?, name = ?, description = ?, price = ?, stock = GREATEST(0, stock + ?), image = ?, is_featured = ?,
                      care_level = ?, water_level = ?, sun_level = ?
                  WHERE id = ?");
             mysqli_stmt_bind_param($stmt, "issdisiiiii",
-                $category_value, $name_value, $description_value, $price, $stock, $image, $featured_value,
+                $category_value, $name_value, $description_value, $price, $stock_change, $image, $featured_value,
                 $care, $water, $sun, $product_id);
             $success_message = 'Product updated.';
+            // Tell the admin if the stock changed while the form was open
+            if ($product_id > 0 && ctype_digit($stock_loaded) && (int) $stock_loaded !== $stock_in_db) {
+                $success_message .= ' Note: the stock changed while you were editing (orders or another admin)'
+                                  . ' – it is now ' . $stock_after . '.';
+            }
         } else {
             // New product (US-A02).
             // is_active is not in the list: the database sets it to 1 (visible in the shop).
@@ -332,6 +354,8 @@ require_once __DIR__ . '/components/admin-header.php';
             <?php if ($product_id > 0): ?>
                 <!-- Only when editing: the id of the product, sent with the form -->
                 <input type="hidden" name="id" value="<?= $product_id ?>">
+                <!-- F1: the stock when the form was opened, so saving never undoes sales made meanwhile -->
+                <input type="hidden" name="stock_loaded" value="<?= e($stock_loaded) ?>">
             <?php endif; ?>
 
             <!-- Name -->

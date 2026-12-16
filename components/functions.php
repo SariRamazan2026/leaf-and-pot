@@ -7,6 +7,10 @@
 // Session: needed for login, cart and flash messages
 // ---------------------------------------------------------
 if (session_status() === PHP_SESSION_NONE) {
+    // F4 (test report): the session cookie is NOT sent when a form on ANOTHER website
+    // posts to our shop (SameSite=Lax). So a fake page can't e.g. cancel an order
+    // for a logged-in customer. httponly = JavaScript can't read the cookie.
+    session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
     session_start();
 }
 
