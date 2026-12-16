@@ -12,6 +12,7 @@
 // Block / unblock is done with the button in the user list (user-block.php).
 // =========================================================
 require_once __DIR__ . '/../components/auth.php';
+require_once __DIR__ . '/../components/validation.php';
 require_admin();
 
 $my_id = (int) $_SESSION['user_id'];
@@ -71,6 +72,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[$field] = $label . ' is required.';
         } elseif (mb_strlen($values[$field]) > 50) {
             $errors[$field] = $label . ' can have at most 50 characters.';
+        } elseif (!valid_name($values[$field])) {
+            $errors[$field] = MSG_NAME;
         }
     }
 
@@ -187,6 +190,7 @@ require_once __DIR__ . '/components/admin-header.php';
                 <div class="col-sm-6">
                     <label for="first_name" class="form-label">First name</label>
                     <input type="text" id="first_name" name="first_name" maxlength="50" required
+                           pattern="<?= e(PATTERN_NAME) ?>" title="<?= e(MSG_NAME) ?>"
                            class="form-control <?= isset($errors['first_name']) ? 'is-invalid' : '' ?>"
                            value="<?= e($values['first_name']) ?>">
                     <?php if (isset($errors['first_name'])): ?>
@@ -197,6 +201,7 @@ require_once __DIR__ . '/components/admin-header.php';
                 <div class="col-sm-6">
                     <label for="last_name" class="form-label">Last name</label>
                     <input type="text" id="last_name" name="last_name" maxlength="50" required
+                           pattern="<?= e(PATTERN_NAME) ?>" title="<?= e(MSG_NAME) ?>"
                            class="form-control <?= isset($errors['last_name']) ? 'is-invalid' : '' ?>"
                            value="<?= e($values['last_name']) ?>">
                     <?php if (isset($errors['last_name'])): ?>
