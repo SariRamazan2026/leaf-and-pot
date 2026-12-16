@@ -25,12 +25,21 @@ $order_id = (int) ($_POST['id'] ?? 0);
 $new_status = $_POST['status'] ?? '';
 
 // 4. Does this order exist?
-$stmt = mysqli_prepare($connect, "SELECT id, status FROM orders WHERE id = ?");
+//    F3 (test report): everything happens in ONE transaction and the order row is LOCKED
+//    (FOR UPDATE) – the same lock the customer's "Cancel order" uses (order-cancel.php).
+//    So a cancel and a status change can never happen "in between" each other:
+//    one waits for the other, then sees the new status.
+//    Before, a cancel in the same second could be overwritten with "shipped",
+//    and the order was shipped AND back in stock.
+mysqli_begin_transaction($connect);
+
+$stmt = mysqli_prepare($connect, "SELECT id, status FROM orders WHERE id = ? FOR UPDATE");
 mysqli_stmt_bind_param($stmt, "i", $order_id);
 mysqli_stmt_execute($stmt);
 $order = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
 if (!$order) {
+    mysqli_rollback($connect);
     set_flash('warning', 'Order not found.');
     redirect('admin/orders.php');
 }
@@ -42,22 +51,25 @@ if (!$order) {
 $allowed_statuses = ['processing', 'shipped', 'delivered'];
 
 if (!in_array($new_status, $allowed_statuses, true)) {
+    mysqli_rollback($connect);
     set_flash('danger', 'This status is not allowed.');
     redirect('admin/order-detail.php?id=' . $order_id);
 }
 
 // 6. Cancelled orders can't be changed (the form is hidden,
-//    but someone could still send the form, so we check it here too)
+//    but someone could still send the form, or the customer just cancelled it)
 if ($order['status'] === 'cancelled') {
+    mysqli_rollback($connect);
     set_flash('danger', 'This order was cancelled. The status can\'t be changed.');
     redirect('admin/order-detail.php?id=' . $order_id);
 }
 
-// 7. Save the new status with a prepared statement
+// 7. Save the new status with a prepared statement, then end the transaction
 //    "si" = a text (the status) and a whole number (the id)
 $stmt = mysqli_prepare($connect, "UPDATE orders SET status = ? WHERE id = ?");
 mysqli_stmt_bind_param($stmt, "si", $new_status, $order_id);
 mysqli_stmt_execute($stmt);
+mysqli_commit($connect);
 
 // 8. Back to the order details with a success message
 set_flash('success', 'The order status was updated.');

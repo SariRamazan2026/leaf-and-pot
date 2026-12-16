@@ -72,6 +72,16 @@ try {
         redirect('cart.php');
     }
 
+    // 2b. F2 (test report): the customer only pays the total they SAW on the summary page.
+    //     If a price (or a quantity in another tab) changed since then → show the summary again.
+    $shown_total = $_SESSION['checkout_total'] ?? null;
+    if ($shown_total === null || abs($total - (float) $shown_total) > 0.001) {
+        mysqli_rollback($connect);
+        set_flash('warning', 'The total of your order has changed (a price or a quantity changed). '
+                           . 'Please check the new total and click "Place order" again.');
+        redirect('checkout-summary.php');
+    }
+
     // 3a. Save the order (status "pending" and order_date come from the database defaults)
     $stmt = mysqli_prepare($connect,
         "INSERT INTO orders (user_id, total, shipping_name, shipping_address, shipping_city, shipping_zip)
@@ -120,8 +130,8 @@ try {
     redirect('checkout-summary.php');
 }
 
-// The shipping details are not needed any more
-unset($_SESSION['checkout']);
+// The shipping details and the shown total are not needed any more
+unset($_SESSION['checkout'], $_SESSION['checkout_total']);
 
 set_flash('success', 'Thank you! Your order was placed.');
 redirect('order-success.php?id=' . $order_id);

@@ -28,6 +28,11 @@ if (empty($_SESSION['checkout'])) {
 }
 $ship = $_SESSION['checkout'];
 
+// 3. F2 (test report): remember the total the customer sees on this page.
+//    order-place.php compares it with the total from the database when "Place order" is clicked,
+//    so a price that changed in the meantime is never charged without asking first.
+$_SESSION['checkout_total'] = round($cart['total'], 2);
+
 $page_title = "Confirm your order";
 require_once __DIR__ . '/components/header.php';
 require_once __DIR__ . '/components/navbar.php';
