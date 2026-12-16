@@ -24,7 +24,7 @@ Some backgrounds were made white in Canva so all images look the same (800 x 800
 | Watering Can | `watering-can.jpg` | Katrin Bolovtsova | https://images.pexels.com/photos/9130748/pexels-photo-9130748.jpeg |
 | Default image (no photo) | `default.jpg` | Daniel Thomé | https://images.pexels.com/photos/31999667/pexels-photo-31999667.jpeg |
 
-## More products (`database/seed-more.sql`)
+## More products (also in `database/seed.sql`)
 
 | Product | File | Photographer | Link |
 |---|---|---|---|

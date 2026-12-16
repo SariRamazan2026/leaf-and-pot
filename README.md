@@ -24,12 +24,16 @@ Customers can browse plants, filter and search, put them in a cart and order the
    - **WAMP:** `C:\wamp64\www` (any subfolder works too)
    - **XAMPP:** `C:\xampp\htdocs`
 2. Start the server (WAMP icon green / XAMPP: Apache + MySQL)
-3. Open phpMyAdmin (http://localhost/phpmyadmin) → **Import** → `database/leaf_and_pot.sql`
-   (it creates the database `leaf_and_pot` by itself – re-import it after the database changes)
+3. Open phpMyAdmin (http://localhost/phpmyadmin) → **Import** these 2 files, in this order:
+   1. `database/leaf_and_pot.sql` – creates the database `leaf_and_pot` and the empty tables
+   2. `database/seed.sql` – all example data: 5 categories, 30 products, 2 test users
+   (to start again: import both files again)
 4. Open http://localhost/leaf-and-pot/ (or your subfolder path)
 
-**Test login (admin):** `admin@leafpot.test` / `Admin1234`
-More test users come with the seed data.
+**Test logins:**
+- Admin: `admin@leafpot.test` / `Admin1234`
+- Customer: `lena@example.com` / `Test1234!`
+- Customer: `markus@example.com` / `Test1234!`
 
 ## Folder structure
 

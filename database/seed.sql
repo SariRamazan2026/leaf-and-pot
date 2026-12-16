@@ -1,15 +1,15 @@
 -- =====================================================================
--- Leaf & Pot - seed data
+-- Leaf & Pot - seed data (ALL example data in one file)
 -- =====================================================================
 -- This file fills the empty tables with example data,
--- so everybody in the team can test the shop with the same data.
+-- so everybody (team and teacher) can test the shop with the same data.
 --
--- How to use it:
+-- How to use it – only 2 files:
 -- 1. First import the database file (leaf_and_pot.sql).
 --    It creates the empty tables and the test admin
 --    (admin@leafpot.test / Admin1234).
 -- 2. Then import this file (seed.sql) in phpMyAdmin.
---    It adds 5 categories, 15 products and 2 test users.
+--    It adds 5 categories, 30 products (6 per category) and 2 test users.
 --
 -- Important: import this file only once after leaf_and_pot.sql.
 -- If you import it twice, you get errors, because category names
@@ -128,7 +128,74 @@ INSERT INTO products (category_id, name, description, price, stock, image, is_fe
 
 
 -- ---------------------------------------------------------------------
--- 3. Test users
+-- 3. More products (15 more, 3 per category → 30 in total)
+-- ---------------------------------------------------------------------
+-- Same rules as above. They come after the first 15,
+-- so the first products keep their ids 1 to 15.
+
+-- Indoor plants (category 1)
+INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active) VALUES
+(1, 'Strelitzia',
+ 'Bird of paradise with big leaves and orange-blue flowers. Needs bright light with some sun; water when the top few cm of soil are dry.',
+ 24.90, 9, 'strelitzia.jpg', 0, 1),
+(1, 'Peace lily',
+ 'Plant with dark green leaves and white flowers. Likes low to medium indirect light; keep the soil slightly moist.',
+ 17.90, 3, 'peace-lily.jpg', 1, 1),
+(1, 'Rubber plant',
+ 'Tall plant with big, shiny leaves. Likes bright, indirect light; water when the top few cm of soil are dry.',
+ 22.90, 6, 'rubber-plant.jpg', 0, 1);
+
+-- Succulents & cacti (category 2)
+INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active) VALUES
+(2, 'Jade plant',
+ 'Succulent with thick, round leaves like little coins. Needs lots of bright light; water only when the soil is completely dry.',
+ 8.90, 14, 'jade-plant.jpg', 0, 1),
+(2, 'Haworthia',
+ 'Small succulent with white stripes on its pointed leaves. Likes bright, indirect light; water every 2-3 weeks.',
+ 5.90, 0, 'haworthia.jpg', 0, 1),
+(2, 'Golden barrel cactus',
+ 'Round cactus with golden spines. Needs full sun; water very little, mostly in summer.',
+ 11.90, 5, 'golden-barrel-cactus.jpg', 0, 1);
+
+-- Herbs (category 3)
+INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active) VALUES
+(3, 'Thyme',
+ 'Small herb with tiny, fragrant leaves for cooking. Loves full sun; let the soil dry a little between waterings.',
+ 3.90, 20, 'thyme.jpg', 0, 1),
+(3, 'Parsley',
+ 'Fresh kitchen herb with green, curly leaves. Likes a bright spot; keep the soil slightly moist.',
+ 3.40, 2, 'parsley.jpg', 0, 1),
+(3, 'Lavender',
+ 'Herb with purple flowers and a calming smell. Needs full sun; let the soil dry between waterings.',
+ 5.90, 11, 'lavender.jpg', 1, 1);
+
+-- Pots & planters (category 4)
+INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active) VALUES
+(4, 'Terracotta jug',
+ 'Handmade terracotta jug with a handle. Nice as a vase for dried flowers or as decoration.',
+ 12.90, 25, 'terracotta-jug.jpg', 0, 1),
+(4, 'Woven plant basket',
+ 'Natural woven basket for a pot up to 18 cm. Put a pot with a saucer inside, the basket is not waterproof. Basket only, plant not included.',
+ 16.90, 4, 'plant-basket.jpg', 0, 1),
+(4, 'Wooden plant stand',
+ 'Wooden stand that lifts one pot off the floor. Stand only, pot and plant not included.',
+ 29.90, 7, 'plant-stand.jpg', 0, 1);
+
+-- Care & tools (category 5)
+INSERT INTO products (category_id, name, description, price, stock, image, is_featured, is_active) VALUES
+(5, 'Plant mister',
+ 'Green glass spray bottle with a metal pump for a fine water mist on the leaves.',
+ 9.90, 18, 'plant-mister.jpg', 0, 1),
+(5, 'Pruning shears',
+ 'Small, sharp shears for cutting stems and dry leaves.',
+ 12.90, 1, 'pruning-shears.jpg', 0, 1),
+(5, 'Gardening gloves',
+ 'Soft gardening gloves that keep your hands clean and safe when you repot plants. One size.',
+ 7.90, 30, 'garden-gloves.jpg', 0, 1);
+
+
+-- ---------------------------------------------------------------------
+-- 4. Test users
 -- ---------------------------------------------------------------------
 -- 2 normal users (Lena and Markus).
 -- The admin (Sophie) is NOT added here, because leaf_and_pot.sql
