@@ -14,6 +14,8 @@ $sort_options = [
     'default'    => ['label' => 'Sort: default',      'sql' => 'p.id ASC'],
     'price_asc'  => ['label' => 'Price: low to high', 'sql' => 'p.price ASC'],
     'price_desc' => ['label' => 'Price: high to low', 'sql' => 'p.price DESC'],
+    'name_asc'   => ['label' => 'Name: A to Z',       'sql' => 'p.name ASC'],
+    'name_desc'  => ['label' => 'Name: Z to A',       'sql' => 'p.name DESC'],
 ];
 if (!isset($sort_options[$sort])) {
     $sort = 'default';
