@@ -98,7 +98,8 @@ require_once __DIR__ . '/components/header.php';
                     <p class="text-muted mb-0">Plants for everyone</p>
                 </div>
                 <div class="text-end">
-                    <p class="fw-bold mb-0">Receipt for order #<?= $order['id'] ?></p>
+                    <!-- Customer: their own number (#1, #2 …) · Admin: the shop-wide order id -->
+                    <p class="fw-bold mb-0">Receipt for order #<?= is_admin() ? (int) $order['id'] : customer_order_no($connect, $order) ?></p>
                     <p class="mb-0">Date: <?= date('d.m.Y', strtotime($order['order_date'])) ?></p>
                 </div>
             </div>

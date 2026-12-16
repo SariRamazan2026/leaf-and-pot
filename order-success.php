@@ -39,6 +39,8 @@ if ($order) {
     http_response_code(404);
 }
 
+// My own order number (#1, #2 …), not the shop-wide id
+$order_no   = $order ? customer_order_no($connect, $order) : 0;
 $page_title = $order ? "Order placed" : "Order not found";
 require_once __DIR__ . '/components/header.php';
 require_once __DIR__ . '/components/navbar.php';
@@ -61,7 +63,7 @@ require_once __DIR__ . '/components/navbar.php';
                             <i class="bi bi-check-circle-fill text-success display-4" aria-hidden="true"></i>
                             <h1 class="h3 mt-3">Thank you for your order!</h1>
                             <p class="text-muted mb-1">
-                                Order <strong>#<?= (int) $order['id'] ?></strong>
+                                Order <strong>#<?= $order_no ?></strong>
                                 · <?= e(date('d.m.Y H:i', strtotime($order['order_date']))) ?>
                             </p>
                             <p class="mb-0">Status: <?= status_badge($order['status']) ?></p>

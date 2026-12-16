@@ -64,5 +64,5 @@ try {
     redirect('order-details.php?id=' . $order_id);
 }
 
-set_flash('success', 'Order #' . $order_id . ' was cancelled.');
+set_flash('success', 'Order #' . customer_order_no($connect, ['id' => $order_id, 'user_id' => $user_id]) . ' was cancelled.');
 redirect('order-details.php?id=' . $order_id);

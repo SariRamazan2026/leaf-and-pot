@@ -5,9 +5,13 @@ require_once __DIR__ . '/components/auth.php';
 require_once __DIR__ . '/components/badges.php';
 require_login();   // only for logged-in users
 
-// Only MY orders, newest on top.
+// Only MY orders, newest on top. order_no = my own order number (my 1st order = #1).
 $user_id = (int)$_SESSION['user_id'];
-$stmt = mysqli_prepare($connect, "SELECT id, total, status, order_date FROM orders WHERE user_id = ? ORDER BY order_date DESC, id DESC");
+$stmt = mysqli_prepare($connect, "SELECT o.id, o.total, o.status, o.order_date,
+            (SELECT COUNT(*) FROM orders o2 WHERE o2.user_id = o.user_id AND o2.id <= o.id) AS order_no
+     FROM orders o
+     WHERE o.user_id = ?
+     ORDER BY o.order_date DESC, o.id DESC");
 mysqli_stmt_bind_param($stmt, "i", $user_id);
 mysqli_stmt_execute($stmt);
 $orders = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
@@ -40,7 +44,7 @@ require_once __DIR__ . '/components/navbar.php';
         <tbody>
           <?php foreach ($orders as $o): ?>
             <tr>
-              <td>#<?= (int)$o['id'] ?></td>
+              <td>#<?= (int)$o['order_no'] ?></td>
               <td><?= e(date('d.m.Y', strtotime($o['order_date']))) ?></td>
               <td><?= format_price($o['total']) ?></td>
               <td><?= status_badge($o['status']) ?></td>
