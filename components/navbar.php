@@ -16,6 +16,10 @@ function nav_active($page)
 
 // Number of items in the cart (only for logged-in customers, admins have no cart)
 $cart_items = (is_logged_in() && !is_admin()) ? (int)cart_count($connect) : 0;
+
+// Wishlist heart: only for logged-in customers (every user has their own list in the database)
+$show_wishlist = is_logged_in() && !is_admin();
+$wish_items    = $show_wishlist ? wishlist_count($connect) : 0;
 ?>
 <!-- data-bs-theme="dark" = white text on our dark green navbar -->
 <nav class="navbar navbar-expand-lg site-navbar border-bottom" data-bs-theme="dark">
@@ -27,10 +31,15 @@ $cart_items = (is_logged_in() && !is_admin()) ? (int)cart_count($connect) : 0;
         <!-- Heart + cart: OUTSIDE the collapsing menu, so they stay at the top on mobile too -->
         <?php if (!is_admin()): ?>
             <div class="nav-icons d-flex align-items-center ms-auto me-2 order-lg-last">
-                <a class="nav-icon <?= nav_active('wishlist.php') ?>" href="<?= BASE_URL ?>wishlist.php" aria-label="Wishlist">
-                    <i class="bi bi-heart"></i>
-                    <span class="nav-badge" id="wishCount" hidden>0</span>
-                </a>
+                <?php if ($show_wishlist): ?>
+                    <a class="nav-icon <?= nav_active('wishlist.php') ?>" href="<?= BASE_URL ?>wishlist.php"
+                       aria-label="Wishlist, <?= $wish_items ?> <?= $wish_items === 1 ? 'plant' : 'plants' ?>">
+                        <i class="bi bi-heart"></i>
+                        <?php if ($wish_items > 0): ?>
+                            <span class="nav-badge"><?= $wish_items ?></span>
+                        <?php endif; ?>
+                    </a>
+                <?php endif; ?>
                 <a class="nav-icon <?= nav_active('cart.php') ?>" href="<?= BASE_URL ?>cart.php"
                    aria-label="Cart, <?= $cart_items ?> items">
                     <i class="bi bi-cart3"></i>

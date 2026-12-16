@@ -74,7 +74,6 @@ $footer_logged_in = function_exists('is_logged_in') && is_logged_in();
   </div>
 </footer>
 
-<script src="<?= BASE_URL ?>js/wishlist.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

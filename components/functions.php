@@ -121,3 +121,37 @@ function cart_count($connect)
     $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
     return (int) $row['total'];
 }
+
+// Ids of the plants on the logged-in customer's wishlist (only plants still in the shop).
+// Asked once per page, then remembered, because every product card needs it.
+function wishlist_ids($connect)
+{
+    static $ids = null;
+    if ($ids !== null) {
+        return $ids;
+    }
+
+    $ids = [];
+    if (!is_logged_in() || is_admin()) {
+        return $ids;
+    }
+
+    $stmt = mysqli_prepare($connect,
+        "SELECT w.product_id
+         FROM wishlist_items w
+         JOIN products p ON p.id = w.product_id
+         WHERE w.user_id = ? AND p.is_active = 1");
+    mysqli_stmt_bind_param($stmt, "i", $_SESSION['user_id']);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    while ($row = mysqli_fetch_assoc($result)) {
+        $ids[] = (int) $row['product_id'];
+    }
+    return $ids;
+}
+
+// Number for the heart in the navbar
+function wishlist_count($connect)
+{
+    return count(wishlist_ids($connect));
+}
