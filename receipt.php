@@ -94,7 +94,7 @@ require_once __DIR__ . '/components/header.php';
             <!-- Shop name on the left, order number + date on the right -->
             <div class="d-flex justify-content-between flex-wrap mb-4">
                 <div>
-                    <h1 class="h3 mb-0"><i class="bi bi-flower1"></i> Leaf &amp; Pot</h1>
+                    <h1 class="h3 mb-0"><img src="<?= BASE_URL ?>images/logo.png" alt="Leaf &amp; Pot" class="receipt-logo" width="480" height="240"></h1>
                     <p class="text-muted mb-0">Plants for everyone</p>
                 </div>
                 <div class="text-end">

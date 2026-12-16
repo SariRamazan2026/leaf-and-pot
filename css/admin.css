@@ -138,3 +138,10 @@
         padding: 15px;
     }
 }
+
+/* CHANGED 16.12. (Ramazan): logo in the admin top bar instead of the flower icon.
+   Light badge around the logo (same as .brand-logo in css/style.css),
+   because the dark green logo text is not readable on the dark top bar. */
+.admin-logo { display: inline-flex; align-items: center; gap: 10px; }
+.admin-logo .brand-logo { display: inline-flex; background: #FBFBF8; border-radius: 10px; padding: 3px 10px; }
+.admin-logo .brand-logo img { display: block; height: 38px; width: auto; }

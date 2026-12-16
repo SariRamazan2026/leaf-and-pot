@@ -4,6 +4,16 @@
    2. Bootstrap basics: body, headings, links, buttons, forms, alerts
    3. Reusable classes: .product-card, .price, .badge-stock, .status-badge
    4. Layout parts: navbar, hero, categories, footer
+
+   CHANGES 16.12. (Ramazan) – search for "CHANGED 16.12." to find them all:
+   - NEW:     html background = footer green (+ faint leaves), so on a phone you
+              never see white when you scroll past the end of the page
+   - CHANGED: navbar brand is now our logo (images/logo.png) on a light badge
+   - DELETED: font rules of the old text brand "🌼 Leaf & Pot" (it is a picture now)
+   - NEW:     faint leaf pattern in the footer (same as the html background)
+   - (not in CSS) the "white line" under the navbar: the empty flash-message box
+     in components/navbar.php is only printed when there is a message now,
+     and the navbar lost its grey "border-bottom" class
    ===================================================================== */
 
 /* ---------- 1. VARIABLES ---------- */
@@ -59,6 +69,14 @@
 }
 
 /* ---------- 2. BOOTSTRAP BASICS ---------- */
+/* CHANGED 16.12. (Ramazan) – NEW rule.
+   The html background is what you see when you scroll (or pull) past the top or the
+   end of the page on a phone. Before it was white, so the footer looked "cut off".
+   Now it is the footer green with the same faint leaves → the footer just continues.
+   body keeps the light page colour, so nothing changes on the normal page. */
+html {
+  background: var(--tints-1000) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='2'%3E%3Cpath d='M18 74c0-26 20-42 42-44-2 24-16 42-42 44z M18 74l30-30'/%3E%3Cpath d='M86 126c0-20 16-33 34-35-2 19-13 33-34 35z M86 126l24-24'/%3E%3C/g%3E%3C/svg%3E");
+}
 body {
   font-family: var(--font-body);
   color: var(--color-text);
@@ -186,7 +204,18 @@ a:hover { color: var(--base); }
 
 /* ---------- 4. LAYOUT PARTS ---------- */
 .site-navbar { background: var(--base); }
-.site-navbar .navbar-brand { font-family: var(--font-heading); font-weight: 700; font-size: 1.4rem; }
+/* CHANGED 16.12. (Ramazan): the brand is our logo picture now, not the text "🌼 Leaf & Pot".
+   DELETED: .site-navbar .navbar-brand { font-family: var(--font-heading); font-weight: 700; font-size: 1.4rem; }
+   NEW: .brand-logo = light rounded badge around the logo, because the logo text is dark green
+        and would disappear on the dark green navbar. The same class is used in css/admin.css. */
+.brand-logo { display: inline-flex; align-items: center; background: #FBFBF8; border-radius: 12px;
+              padding: 4px 12px; text-decoration: none; }
+.brand-logo img { display: block; height: 52px; width: auto; }
+@media (max-width: 575.98px) {
+  .brand-logo img { height: 40px; }   /* a bit smaller on phones, so heart + cart + menu still fit */
+}
+/* Logo on the printable receipt (receipt.php) */
+.receipt-logo { display: block; height: 70px; width: auto; }
 .site-navbar .nav-link { text-decoration: none; }
 
 .hero { background-color: var(--shades-367); color: #fff; text-align: center; padding: 56px 0; }
@@ -210,7 +239,9 @@ a:hover { color: var(--base); }
 .category-card:hover { background: var(--shades-767); color: var(--base); }
 .category-card.active { background: var(--base); color: #fff; border-color: var(--base); }
 
-.site-footer { background: var(--tints-1000); color: var(--tints-170); padding: 40px 0 0; font-size: .95rem; }
+/* CHANGED 16.12. (Ramazan): added the faint leaf pattern after the colour (same as the html background).
+   Before: .site-footer { background: var(--tints-1000); … } */
+.site-footer { background: var(--tints-1000) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='2'%3E%3Cpath d='M18 74c0-26 20-42 42-44-2 24-16 42-42 44z M18 74l30-30'/%3E%3Cpath d='M86 126c0-20 16-33 34-35-2 19-13 33-34 35z M86 126l24-24'/%3E%3C/g%3E%3C/svg%3E"); color: var(--tints-170); padding: 40px 0 0; font-size: .95rem; }
 .site-footer a { color: #fff; text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
 .footer-brand { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 700; color: #fff; }
