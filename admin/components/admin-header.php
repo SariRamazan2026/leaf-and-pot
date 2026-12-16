@@ -24,6 +24,9 @@
     <!-- Tab title, e.g. "Categories · Leaf & Pot Admin".
          If a page has no $page_title, we only show "Leaf & Pot Admin". -->
     <title><?= isset($page_title) ? e($page_title) . ' · ' : '' ?>Leaf &amp; Pot Admin</title>
+    <!-- Browser tab icon: the plant in the pot from our logo -->
+    <link rel="icon" type="image/png" href="<?= BASE_URL ?>images/favicon.png">
+    <link rel="apple-touch-icon" href="<?= BASE_URL ?>images/apple-touch-icon.png">
 
     <!-- Bootstrap 5 (same version as in components/header.php) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -40,7 +43,9 @@
 <!-- Top bar: shop name on the left, name of the admin + Logout on the right -->
 <header class="admin-header">
     <a class="admin-logo" href="<?= BASE_URL ?>admin/dashboard.php">
-        <i class="bi bi-flower1"></i> Leaf &amp; Pot - Admin
+        <!-- Our logo on a light badge (same as in the shop navbar) + the word "Admin" -->
+        <span class="brand-logo"><img src="<?= BASE_URL ?>images/logo.png" alt="Leaf &amp; Pot" width="480" height="240"></span>
+        <span>Admin</span>
     </a>
 
     <div class="admin-header-right">

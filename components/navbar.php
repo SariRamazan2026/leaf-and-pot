@@ -22,10 +22,12 @@ $show_wishlist = is_logged_in() && !is_admin();
 $wish_items    = $show_wishlist ? wishlist_count($connect) : 0;
 ?>
 <!-- data-bs-theme="dark" = white text on our dark green navbar -->
-<nav class="navbar navbar-expand-lg site-navbar border-bottom" data-bs-theme="dark">
+<!-- No "border-bottom" anymore: it made a grey line between the navbar and the green banner -->
+<nav class="navbar navbar-expand-lg site-navbar" data-bs-theme="dark">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="<?= BASE_URL ?>index.php">
-            <i class="bi bi-flower1"></i> Leaf & Pot
+        <!-- Our logo (images/logo.png) on a light badge, so the dark green text is readable on the green navbar -->
+        <a class="navbar-brand brand-logo" href="<?= BASE_URL ?>index.php">
+            <img src="<?= BASE_URL ?>images/logo.png" alt="Leaf &amp; Pot – Plant shop, go to the home page" width="480" height="240">
         </a>
 
         <!-- Heart + cart: OUTSIDE the collapsing menu, so they stay at the top on mobile too -->
@@ -103,7 +105,11 @@ $wish_items    = $show_wishlist ? wishlist_count($connect) : 0;
     </div>
 </nav>
 
-<!-- Flash message (set with set_flash() before a redirect) -->
-<div class="container mt-3">
-    <?php show_flash(); ?>
-</div>
+<!-- Flash message (set with set_flash() before a redirect).
+     The box is only printed when there IS a message – an empty box with mt-3
+     made a light gap (the "white line") between the navbar and the banner. -->
+<?php if (!empty($_SESSION['flash'])): ?>
+    <div class="container mt-3">
+        <?php show_flash(); ?>
+    </div>
+<?php endif; ?>
