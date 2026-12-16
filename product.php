@@ -2,6 +2,7 @@
 require_once __DIR__ . '/components/functions.php';
 require_once __DIR__ . '/components/db-connect.php';
 require_once __DIR__ . '/components/badges.php';
+require_once __DIR__ . '/components/care-scale.php';
 require_once __DIR__ . '/components/add-to-cart.php';
 
 // 1. Load the product (hidden products count as "not found")
@@ -10,7 +11,7 @@ $product = null;
 
 if ($id > 0) {
     $stmt = mysqli_prepare($connect,
-        "SELECT p.id, p.name, p.description, p.price, p.stock, p.image, c.name AS category
+        "SELECT p.id, p.name, p.description, p.price, p.stock, p.image, p.care_level, p.water_level, p.sun_level, c.name AS category
          FROM products p
          JOIN categories c ON c.id = p.category_id
          WHERE p.id = ? AND p.is_active = 1");
@@ -55,7 +56,21 @@ require_once __DIR__ . '/components/navbar.php';
       <p class="text-muted mb-2">Category: <?= e($product['category']) ?></p>
       <p><?= stock_badge($product['stock']) ?></p>
 
-      <!-- Care info: light and water are written in the description -->
+      <?php if (has_care_info($product)): ?>
+        <!-- Plant care scale 1–5 (only plants, pots and tools have no values) -->
+        <div class="card mb-3 care-card">
+          <div class="card-body">
+            <h2 class="h6">Plant care</h2>
+            <?php foreach (CARE_SCALES as $field => $scale): ?>
+              <?php if ($product[$field] !== null): ?>
+                <?= care_scale($field, $product[$field]) ?>
+              <?php endif; ?>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      <?php endif; ?>
+
+      <!-- Description: also explains light and water in words -->
       <div class="card mb-3">
         <div class="card-body">
           <h2 class="h6">Description</h2>

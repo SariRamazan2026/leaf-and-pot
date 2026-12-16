@@ -240,3 +240,17 @@ a:hover { color: var(--base); }
 
 /* Payment logos in the footer (Visa, Mastercard, PayPal) */
 .payment-icons i { font-size: 2.2rem; color: #fff; margin-left: 10px; vertical-align: middle; }
+/* Plant care scale 1–5 on the product page (components/care-scale.php) */
+.care-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; padding: 6px 0; }
+.care-row + .care-row { border-top: 1px solid rgba(0, 0, 0, .06); }
+.care-label { width: 90px; font-weight: 600; }
+.care-icons { font-size: 1.15rem; letter-spacing: 3px; white-space: nowrap; }
+.care-icons .care-off { opacity: .3; }
+.care-star { color: #c58f00; }
+.care-droplet { color: #2b74b0; }
+.care-sun { color: #d97a00; }
+.care-text { color: #55605a; font-size: .95rem; }
+/* Phones: label + icons on the first line, "3 of 5 · Medium" always on the second line */
+@media (max-width: 575.98px) {
+  .care-text { width: 100%; padding-left: 104px; margin-top: -2px; }
+}
